@@ -69,6 +69,7 @@ class AssignmentTools:
                 "Accident coverage included." if criteria.accident_coverage else "Accident coverage excluded.",
                 "Premiums do not include subsidies or future out-of-pocket costs.",
             ),
+            total_eligible_offers=result.total_eligible_offers,
         )
 
     def retrieve(self, question: str) -> GuidanceResult:

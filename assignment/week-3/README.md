@@ -1,7 +1,7 @@
 # Week 3 — Insurance Decision Assistant
 
 The deployed web app prepares a human-review brief from published BAG
-premiums and Week 2’s official-source guidance. [Live app](https://insurance-week-3-project.vercel.app/assistant) · [Assignment handout](HANDOUT.md)
+premiums and Week 2’s official-source guidance. [Live app](https://insurance-week-3.vercel.app/assistant) · [Assignment handout](HANDOUT.md)
 
 ## How it works
 
@@ -55,7 +55,7 @@ python -m pytest -q tests/test_release_assistant.py
 1. Open the guided app and use the Zürich example. Show the published premiums,
    source links, and the resident’s review step.
 2. Enter postcode **80**, submit, choose the municipality, and submit again.
-   Open **Workflow steps** to show where the workflow paused.
+   See where **Workflow steps** shows that the run needed a selection.
 3. Show the locally simulated pricing failure with
    `python -m pytest -q tests/test_release_assistant.py -k persistent_failure`.
    The test checks that the resident still gets cited guidance and a clear

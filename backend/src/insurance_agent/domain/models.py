@@ -148,6 +148,7 @@ class ComparisonOption:
 class ComparisonResult:
     options: tuple[ComparisonOption, ...]
     assumptions: tuple[str, ...] = ()
+    total_eligible_offers: int | None = None
 
     def __post_init__(self) -> None:
         if type(self.options) is not tuple or any(
@@ -159,6 +160,11 @@ class ComparisonResult:
             for assumption in self.assumptions
         ):
             raise ValueError("assumptions must be a tuple of non-empty strings")
+        if self.total_eligible_offers is not None and (
+            type(self.total_eligible_offers) is not int
+            or self.total_eligible_offers < len(self.options)
+        ):
+            raise ValueError("the eligible offer count must cover all returned options")
 
 
 @dataclass(frozen=True)

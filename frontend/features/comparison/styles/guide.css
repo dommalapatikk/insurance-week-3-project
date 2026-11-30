@@ -226,6 +226,7 @@
 .assistant-welcome { margin-bottom: 18px; padding: 14px; background: var(--surface-subtle); border-radius: 12px; }
 .assistant-welcome strong { font-size: .9rem; }
 .assistant-welcome p { margin: 5px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.assistant-guided-link { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-size: .875rem; font-weight: 650; }
 .assistant-panel .advisor-transcript { max-height: none; }
 .assistant-panel .advisor-message { max-width: 92%; }
 .assistant-panel .advisor-composer > div { border-radius: 12px; }

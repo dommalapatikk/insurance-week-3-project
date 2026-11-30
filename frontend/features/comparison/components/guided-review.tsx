@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 type RequestFields = {
   municipality_query?: string;
@@ -17,7 +17,12 @@ type Reply = {
   clarification_field: string | null;
   clarification_question: string | null;
   location_candidates: { municipality_id: string; name: string; canton: string }[];
-  comparison: { options: { insurer: string; model: string; deductible: number; monthly_premium: string }[]; assumptions: string[] } | null;
+  resolved_location?: { name: string; canton: string; premium_region: string } | null;
+  comparison: {
+    options: { insurer: string; model: string; deductible: number; monthly_premium: string }[];
+    assumptions: string[];
+    total_eligible_offers?: number | null;
+  } | null;
   guidance: { answer: string | null; abstention_reason: string | null; citations: { citation_id: string; title: string; url: string }[] } | null;
   unavailable_capabilities: string[];
   workflow_steps?: { step: keyof typeof stepNames; status: keyof typeof stepStatuses; retries: number }[];
@@ -27,11 +32,11 @@ type Reply = {
 const startingFields = { guidance_question: "What is the basic-insurance deductible?" };
 const models = { standard: "Standard", praxis: "Family doctor", tel_dig: "Telemedicine", flex: "Flexible", pharm: "Pharmacy" };
 const stepNames = {
-  validate_request: "Check comparison details",
-  resolve_location: "Find the municipality",
-  run_comparison: "Look up published premiums",
-  retrieve_guidance: "Find official guidance",
-  prepare_review: "Prepare the review",
+  validate_request: "Check your details",
+  resolve_location: "Find your municipality",
+  run_comparison: "Compare published premiums",
+  retrieve_guidance: "Look up your question",
+  prepare_review: "Prepare your review",
 };
 const stepStatuses = {
   completed: "Complete",
@@ -42,6 +47,56 @@ const stepStatuses = {
   partial: "Partial results ready",
   failed: "No results available for review",
 };
+const reviewTitles = {
+  needs_clarification: "Your input is needed",
+  completed: "Review your comparison",
+  partial: "Your comparison is incomplete",
+  failed: "Your review is unavailable",
+};
+
+function WorkflowSteps({ reply }: { reply: Reply }) {
+  const location = reply.resolved_location;
+  const candidateCount = reply.location_candidates.length;
+  const displayedOffers = reply.comparison?.options.length ?? 0;
+  const matchingOffers = reply.comparison?.total_eligible_offers;
+  const citedPages = new Set(reply.guidance?.citations.map(({ url }) => url)).size;
+  const detail: Partial<Record<keyof typeof stepNames, ReactNode>> = {};
+
+  if (location) {
+    detail.resolve_location = `${location.name}, ${location.canton} · Premium region ${location.premium_region}`;
+  } else if (candidateCount > 0) {
+    detail.resolve_location = `Choose from ${candidateCount} matching municipalities to continue.`;
+  }
+  if (displayedOffers > 0) {
+    detail.run_comparison = matchingOffers != null && matchingOffers > displayedOffers
+      ? `Showing the ${displayedOffers} lowest monthly premiums out of ${matchingOffers} matching offers.`
+      : `${displayedOffers} published ${displayedOffers === 1 ? "offer" : "offers"} shown, lowest premium first.`;
+  }
+  if (citedPages > 0) {
+    detail.retrieve_guidance = (
+      <a href="#review-guidance">{citedPages} official source {citedPages === 1 ? "page" : "pages"} cited</a>
+    );
+  }
+
+  return (
+    <div className="guided-review-trace">
+      <h3 id="guided-review-steps-title">Workflow steps</h3>
+      <ol aria-labelledby="guided-review-steps-title">
+        {reply.workflow_steps?.map(({ step, status, retries }) => (
+          <li key={step}>
+            <div className="guided-review-step">
+              <strong>{stepNames[step]}</strong>
+              <span data-status={status}>
+                {stepStatuses[status]}{retries > 0 && " · Retried once"}
+              </span>
+            </div>
+            {detail[step] && <p>{detail[step]}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 export function GuidedReview() {
   const [fields, setFields] = useState<RequestFields>(startingFields);
@@ -57,7 +112,8 @@ export function GuidedReview() {
       const target = form.current?.elements.namedItem(reply.clarification_field);
       if (target instanceof HTMLElement) target.focus();
     } else {
-      summary.current?.focus();
+      summary.current?.focus({ preventScroll: true });
+      summary.current?.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }, [reply]);
 
@@ -91,7 +147,12 @@ export function GuidedReview() {
     <main className="guided-review-page">
       <a href="/">Week 3 Project home</a>
       <h1>Guided comparison</h1>
-      <p>Answer a few questions to prepare a 2027 comparison and cited guidance for your review.</p>
+      <p>Use your location and insurance details to get ranked 2027 premiums and source-backed guidance in one review.</p>
+      <ol className="guided-review-plan" aria-label="What the guided comparison does">
+        <li>Find your municipality</li>
+        <li>Compare official premiums</li>
+        <li>Look up your question</li>
+      </ol>
       <form ref={form} onSubmit={submit}>
         <fieldset disabled={loading}>
           <label>Municipality or postcode
@@ -133,7 +194,7 @@ export function GuidedReview() {
               onChange={({ target }) => change({ guidance_question: target.value.trimStart() || undefined })} />
           </label>
         </fieldset>
-        <p className="guided-review-notice" role="status">{error || reply?.clarification_question || (loading ? "Checking your comparison and sources…" : "")}</p>
+        <p className="guided-review-notice" role="status">{loading ? "Preparing your review…" : error || reply?.clarification_question}</p>
         <div className="guided-review-actions">
           <button disabled={loading} type="submit">Prepare my review</button>
           <button disabled={loading} type="button" onClick={() => {
@@ -144,9 +205,10 @@ export function GuidedReview() {
           <button disabled={loading} type="button" onClick={() => change({ ...startingFields, municipality_query: undefined, selected_municipality_id: undefined, birth_year: undefined, accident_coverage: undefined, deductibles: undefined, models: undefined })}>Start over</button>
         </div>
       </form>
-      {reply && reply.status !== "needs_clarification" && <section className="guided-review-results" ref={summary} tabIndex={-1} aria-labelledby="review-title">
-        <h2 id="review-title">{reply.status === "completed" ? "Review your comparison" : "Your comparison is incomplete"}</h2>
-        <p>{reply.action_boundary}</p>
+      {reply && !loading && <section className="guided-review-results" ref={summary} tabIndex={-1} aria-labelledby="review-title">
+        <h2 id="review-title">{reviewTitles[reply.status]}</h2>
+        {reply.status !== "needs_clarification" && <p>{reply.action_boundary}</p>}
+        {reply.workflow_steps?.length ? <WorkflowSteps reply={reply} /> : null}
         {reply.unavailable_capabilities.includes("location") && <p>The municipality lookup is temporarily unavailable. Try again shortly.</p>}
         {reply.unavailable_capabilities.includes("comparison") && <p>Premiums are temporarily unavailable. Try again shortly.</p>}
         {reply.unavailable_capabilities.includes("guidance") && <p>Source guidance is temporarily unavailable.</p>}
@@ -163,20 +225,11 @@ export function GuidedReview() {
           <p><a href="https://opendata.swiss/de/dataset/health-insurance-premiums">BAG premium catalogue</a></p>
         </>}
         {reply.guidance && <>
-          <h3>Evidence and guidance</h3>
+          <h3 id="review-guidance">Evidence and guidance</h3>
           <p>{reply.guidance.answer || reply.guidance.abstention_reason}</p>
           {reply.guidance.citations.length > 0 && <ul>{reply.guidance.citations.map((item) => <li key={item.citation_id}><a href={item.url}>{item.title}</a></li>)}</ul>}
         </>}
       </section>}
-      {reply?.workflow_steps?.length ? <details className="guided-review-results">
-        <summary>Workflow steps</summary>
-        <ol>{reply.workflow_steps.map(({ step, status, retries }) => (
-          <li key={step}>
-            <strong>{stepNames[step]}</strong> — {stepStatuses[status]}
-            {retries > 0 && " (retried once)"}
-          </li>
-        ))}</ol>
-      </details> : null}
     </main>
   );
 }

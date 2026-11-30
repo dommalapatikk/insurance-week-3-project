@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from dataclasses import asdict
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -109,6 +110,7 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
                     for option in outcome.comparison.options
                 ],
                 "assumptions": list(outcome.comparison.assumptions),
+                "total_eligible_offers": outcome.comparison.total_eligible_offers,
             }
 
         guidance = None
@@ -127,12 +129,15 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
                 ],
             }
 
+        location = state.get("location_step")
+        resolved_location = location.location if location else None
         return {
             "status": outcome.status.value,
             "workflow_step": state.get("workflow_step"),
             "workflow_steps": summarize_steps(state, outcome),
             "clarification_field": outcome.clarification_field,
             "clarification_question": outcome.clarification_question,
+            "resolved_location": asdict(resolved_location) if resolved_location else None,
             "location_candidates": [
                 {
                     "municipality_id": candidate.municipality_id,

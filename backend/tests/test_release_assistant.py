@@ -42,6 +42,9 @@ def test_01_complete_review_uses_the_existing_deterministic_ranking(client):
     assert [row["monthly_premium"] for row in result["comparison"]["options"]] == [
         row["monthly_premium_chf"] for row in direct["offers"]
     ]
+    assert result["comparison"]["total_eligible_offers"] == direct["total_eligible_offers"] == 27
+    assert result["resolved_location"]["name"] == "Zürich"
+    assert result["resolved_location"]["premium_region"] == "1"
     assert result["guidance"]["citations"]
     assert all(citation["source_date"] is None for citation in result["guidance"]["citations"])
     assert [(item["step"], item["status"]) for item in result["workflow_steps"]] == [
@@ -68,12 +71,14 @@ def test_03_resolves_ambiguous_postcode_after_user_selects(client):
     assert result["status"] == "needs_clarification"
     assert result["clarification_field"] == "municipality"
     assert len(result["location_candidates"]) > 1
+    assert result["resolved_location"] is None
     assert result["workflow_steps"][-1] == {
         "step": "resolve_location", "status": "needs_clarification", "retries": 0,
     }
     selected = result["location_candidates"][0]["municipality_id"]
     reviewed = run(client, {"municipality_query": "80", "selected_municipality_id": selected})
     assert reviewed["status"] == "completed"
+    assert reviewed["resolved_location"]["municipality_id"] == selected
 
 
 def test_04_family_doctor_guidance_cites_official_evidence(client):

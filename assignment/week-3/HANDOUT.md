@@ -1,6 +1,6 @@
 # Week 3 Assignment Handout
 
-[Open the live evaluator site](https://insurance-week-3-project.vercel.app/) · [Start a guided comparison](https://insurance-week-3-project.vercel.app/assistant) · [View the GitHub repository](https://github.com/dommalapatikk/insurance-week-3-project)
+[Open the live evaluator site](https://insurance-week-3.vercel.app/) · [Start a guided comparison](https://insurance-week-3.vercel.app/assistant) · [View the GitHub repository](https://github.com/dommalapatikk/insurance-week-3-project)
 
 ## One line description
 
@@ -28,6 +28,6 @@ I chose a fixed LangGraph workflow because the municipality and premium region m
 
 **10 of 10 release scenarios passed.** They included matching the original rankings, clarifying inputs and recovering from simulated tool failures. A persistent pricing error preserved cited guidance in a partial brief. Two additional checks passed for an unmatched municipality and a failed run with no results. The two-minute target is for a resident using the site and still needs a timed user test. [Release tests](../../backend/tests/test_release_assistant.py)
 
-**Try it.** Use the Zürich example, prepare the review, then open **Workflow steps**. Change the postcode to **80** and submit again to see the location choices. [Open the guided demo](https://insurance-week-3-project.vercel.app/assistant)
+**Try it.** Use the Zürich example and prepare the review. **Workflow steps** appears above the results and shows the municipality, how many premiums matched, and whether guidance found a source. Change the postcode to **80** and submit again to see where the workflow waits for your choice. [Open the guided demo](https://insurance-week-3.vercel.app/assistant)
 
 [Week 3 course brief](https://docs.google.com/document/d/1ixizY2Bd-FUkT6nhYPNRVbtP-LFGqUWHP9tB9HgcH6Q/edit) · [Submission form](https://forms.gle/waBYFkkf5xxmcouV9)

@@ -47,6 +47,7 @@ export function AskGuide({ flow, onClose, open }: {
             <strong>What would you like explained?</strong>
             <p>I can help with franchises, insurance models, accident cover, premiums and switching.</p>
           </div>}
+        <a className="assistant-guided-link" href="/assistant">Start a guided comparison</a>
         <AdvisorComposer
           flow={flow}
           suggestions={[
