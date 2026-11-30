@@ -1,0 +1,8 @@
+{
+  "framework": "fastapi",
+  "functions": {
+    "src/index.py": {
+      "includeFiles": "src/compare_insurance_api/infrastructure/data/**"
+    }
+  }
+}

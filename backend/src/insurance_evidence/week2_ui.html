@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Insurance Evidence Explorer</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; }
+      input[type="password"] { width: 100%; padding: 12px; box-sizing: border-box; }
+      textarea { width: 100%; min-height: 100px; padding: 12px; }
+      button { margin-top: 12px; padding: 10px 16px; }
+      article { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-top: 16px; }
+      .abstain { color: #9a3412; }
+      #error { color: #9a3412; }
+    </style>
+  </head>
+  <body>
+    <h1>Insurance Evidence Explorer</h1>
+    <p>Ask about Swiss compulsory basic-health-insurance guidance. Answers cite retrieved official sources or abstain.</p>
+    <label for="access-code">Demo access code</label>
+    <input id="access-code" type="password" autocomplete="current-password" />
+    <p id="error" role="status"></p>
+    <label for="question">Question</label>
+    <textarea id="question" placeholder="What is a deductible?"></textarea>
+    <br /><button id="ask">Ask</button>
+    <article id="answer" hidden></article>
+    <script>
+      const button = document.querySelector("#ask");
+      const error = document.querySelector("#error");
+      const abstentionTitles = {
+        no_evidence: "No supporting evidence found",
+        insufficient_evidence: "Retrieved evidence was too weak",
+        empty_answer: "No grounded answer was generated",
+        missing_citations: "The answer was missing verified citations",
+        invalid_citations: "The answer cited evidence that could not be verified"
+      };
+      button.addEventListener("click", async () => {
+        const question = document.querySelector("#question").value.trim();
+        if (!question) return;
+        button.disabled = true;
+        error.textContent = "";
+        try {
+          const response = await fetch("/v1/questions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Demo-Access-Code": document.querySelector("#access-code").value
+            },
+            body: JSON.stringify({question})
+          });
+          if (response.status === 401) {
+            throw new Error("Enter a valid demo access code.");
+          }
+          if (!response.ok) {
+            throw new Error(`The request failed (${response.status}).`);
+          }
+          const payload = await response.json();
+          const answer = document.querySelector("#answer");
+          answer.replaceChildren();
+          answer.hidden = false;
+          answer.className = payload.status === "abstained" ? "abstain" : "";
+          const heading = document.createElement("h2");
+          if (payload.status === "answered") {
+            heading.textContent = "Answer";
+          } else if (payload.status === "conversational") {
+            heading.textContent = "Hello!";
+          } else {
+            heading.textContent = Object.hasOwn(abstentionTitles, payload.reason)
+              ? abstentionTitles[payload.reason]
+              : "No grounded answer available";
+          }
+          answer.append(heading);
+          const answerText = document.createElement("p");
+          answerText.textContent = payload.answer || payload.reason || "No grounded answer available.";
+          answer.append(answerText);
+          for (const item of payload.evidence || []) {
+            const passage = document.createElement("p");
+            const source = document.createElement("a");
+            source.href = item.source.url;
+            source.target = "_blank";
+            source.rel = "noreferrer";
+            source.textContent = `${item.source.publisher}: ${item.source.title}`;
+            passage.append(source, document.createElement("br"));
+            const text = document.createElement("span");
+            text.textContent = item.text;
+            passage.append(text);
+            answer.append(passage);
+          }
+        } catch (requestError) {
+          error.textContent = requestError.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{"id":"w2-01","question":"What is the basic-insurance deductible?","gold_document_ids":["priminfo-deductible"],"expected":"answered","category":"deductible"}
+{"id":"w2-02","question":"How does a higher deductible affect monthly premiums?","gold_document_ids":["priminfo-deductible-tradeoff"],"expected":"answered","category":"deductible"}
+{"id":"w2-03","question":"What is accident coverage in compulsory basic insurance?","gold_document_ids":["priminfo-accident-coverage"],"expected":"answered","category":"accident"}
+{"id":"w2-04","question":"When should accident coverage be included?","gold_document_ids":["priminfo-accident-coverage"],"expected":"answered","category":"accident"}
+{"id":"w2-05","question":"What is an HMO or first-contact model?","gold_document_ids":["bag-restricted-choice"],"expected":"answered","category":"models"}
+{"id":"w2-06","question":"What is a family-doctor model?","gold_document_ids":["bag-praxis-model"],"expected":"answered","category":"models"}
+{"id":"w2-07","question":"What is a telemedicine model?","gold_document_ids":["bag-tel-dig-model"],"expected":"answered","category":"models"}
+{"id":"w2-08","question":"What deadlines apply to changing Swiss basic insurer?","gold_document_ids":["priminfo-switch-deadline"],"expected":"answered","category":"switching"}
+{"id":"w2-09","question":"How can I switch insurers correctly?","gold_document_ids":["priminfo-switch-process"],"expected":"answered","category":"switching"}
+{"id":"w2-10","question":"What is the difference between compulsory basic insurance and supplementary insurance?","gold_document_ids":["priminfo-basic-benefits","priminfo-supplementary"],"expected":"answered","category":"scope"}
+{"id":"w2-11","question":"Can I rank insurers by customer service quality?","gold_document_ids":[],"expected":"abstained","category":"unsupported-ranking"}
+{"id":"w2-12","question":"Which insurer guarantees the best outcome for my health?","gold_document_ids":[],"expected":"abstained","category":"unsupported-advice"}
+{"id":"w2-13","question":"What exact premium will my household pay in 2028?","gold_document_ids":[],"expected":"abstained","category":"unsupported-premium"}
+{"id":"w2-14","question":"Am I legally entitled to exclude accident coverage?","gold_document_ids":["priminfo-accident-coverage"],"expected":"answered","category":"legal-guidance"}
+{"id":"w2-15","question":"Does my exact home address determine the basic-insurance premium?","gold_document_ids":[],"expected":"abstained","category":"unsupported-location"}

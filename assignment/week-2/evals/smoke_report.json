@@ -1,0 +1,440 @@
+{
+  "fixed": {
+    "provider": "local",
+    "embedding_model": null,
+    "answer_model": null,
+    "chunk_count": 11,
+    "retrieval_hit_rate_at_5_answerable_only": 1.0,
+    "answerable_question_count": 11,
+    "question_count": 15,
+    "status_and_retrieval_match_count": 15,
+    "outcomes": [
+      {
+        "id": "w2-01",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-basic-benefits",
+          "priminfo-deductible",
+          "priminfo-supplementary",
+          "priminfo-deductible-tradeoff",
+          "priminfo-switch-deadline"
+        ]
+      },
+      {
+        "id": "w2-02",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-deductible-tradeoff",
+          "priminfo-basic-benefits",
+          "bag-restricted-choice",
+          "priminfo-deductible",
+          "priminfo-supplementary"
+        ]
+      },
+      {
+        "id": "w2-03",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-accident-coverage",
+          "priminfo-basic-benefits",
+          "priminfo-supplementary",
+          "priminfo-switch-deadline",
+          "priminfo-switch-process"
+        ]
+      },
+      {
+        "id": "w2-04",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-accident-coverage",
+          "bag-praxis-model",
+          "priminfo-supplementary"
+        ]
+      },
+      {
+        "id": "w2-05",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "bag-tel-dig-model",
+          "bag-restricted-choice",
+          "priminfo-basic-benefits",
+          "bag-pharm-flex-models",
+          "bag-praxis-model"
+        ]
+      },
+      {
+        "id": "w2-06",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "bag-praxis-model",
+          "priminfo-basic-benefits",
+          "bag-tel-dig-model",
+          "bag-restricted-choice",
+          "bag-pharm-flex-models"
+        ]
+      },
+      {
+        "id": "w2-07",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "bag-tel-dig-model",
+          "priminfo-basic-benefits",
+          "bag-pharm-flex-models",
+          "bag-praxis-model",
+          "bag-restricted-choice"
+        ]
+      },
+      {
+        "id": "w2-08",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-basic-benefits",
+          "priminfo-switch-process",
+          "priminfo-deductible",
+          "priminfo-deductible-tradeoff",
+          "priminfo-switch-deadline"
+        ]
+      },
+      {
+        "id": "w2-09",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-basic-benefits",
+          "priminfo-supplementary",
+          "priminfo-switch-process",
+          "bag-praxis-model"
+        ]
+      },
+      {
+        "id": "w2-10",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-supplementary",
+          "priminfo-basic-benefits",
+          "priminfo-switch-process",
+          "priminfo-switch-deadline",
+          "priminfo-accident-coverage"
+        ]
+      },
+      {
+        "id": "w2-11",
+        "status": "abstained",
+        "reason": "invalid_citations",
+        "hit": null,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "bag-tel-dig-model",
+          "priminfo-supplementary",
+          "priminfo-switch-process",
+          "priminfo-basic-benefits",
+          "bag-pharm-flex-models"
+        ]
+      },
+      {
+        "id": "w2-12",
+        "status": "abstained",
+        "reason": "invalid_citations",
+        "hit": null,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-basic-benefits",
+          "bag-restricted-choice",
+          "priminfo-accident-coverage",
+          "bag-praxis-model",
+          "priminfo-switch-deadline"
+        ]
+      },
+      {
+        "id": "w2-13",
+        "status": "abstained",
+        "reason": "invalid_citations",
+        "hit": null,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-deductible-tradeoff",
+          "bag-restricted-choice",
+          "priminfo-basic-benefits",
+          "bag-tel-dig-model",
+          "bag-pharm-flex-models"
+        ]
+      },
+      {
+        "id": "w2-14",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-accident-coverage",
+          "priminfo-basic-benefits",
+          "priminfo-switch-process",
+          "priminfo-deductible-tradeoff",
+          "bag-tel-dig-model"
+        ]
+      },
+      {
+        "id": "w2-15",
+        "status": "abstained",
+        "reason": "invalid_citations",
+        "hit": null,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-supplementary",
+          "bag-pharm-flex-models",
+          "priminfo-basic-benefits",
+          "priminfo-deductible-tradeoff",
+          "priminfo-switch-deadline"
+        ]
+      }
+    ]
+  },
+  "semantic": {
+    "provider": "local",
+    "embedding_model": null,
+    "answer_model": null,
+    "chunk_count": 11,
+    "retrieval_hit_rate_at_5_answerable_only": 1.0,
+    "answerable_question_count": 11,
+    "question_count": 15,
+    "status_and_retrieval_match_count": 15,
+    "outcomes": [
+      {
+        "id": "w2-01",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-basic-benefits",
+          "priminfo-deductible",
+          "priminfo-supplementary",
+          "priminfo-deductible-tradeoff",
+          "priminfo-switch-deadline"
+        ]
+      },
+      {
+        "id": "w2-02",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-deductible-tradeoff",
+          "priminfo-basic-benefits",
+          "bag-restricted-choice",
+          "priminfo-deductible",
+          "priminfo-supplementary"
+        ]
+      },
+      {
+        "id": "w2-03",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-accident-coverage",
+          "priminfo-basic-benefits",
+          "priminfo-supplementary",
+          "priminfo-switch-deadline",
+          "priminfo-switch-process"
+        ]
+      },
+      {
+        "id": "w2-04",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-accident-coverage",
+          "bag-praxis-model",
+          "priminfo-supplementary"
+        ]
+      },
+      {
+        "id": "w2-05",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "bag-tel-dig-model",
+          "bag-restricted-choice",
+          "priminfo-basic-benefits",
+          "bag-pharm-flex-models",
+          "bag-praxis-model"
+        ]
+      },
+      {
+        "id": "w2-06",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "bag-praxis-model",
+          "priminfo-basic-benefits",
+          "bag-tel-dig-model",
+          "bag-restricted-choice",
+          "bag-pharm-flex-models"
+        ]
+      },
+      {
+        "id": "w2-07",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "bag-tel-dig-model",
+          "priminfo-basic-benefits",
+          "bag-pharm-flex-models",
+          "bag-praxis-model",
+          "bag-restricted-choice"
+        ]
+      },
+      {
+        "id": "w2-08",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-basic-benefits",
+          "priminfo-switch-process",
+          "priminfo-deductible",
+          "priminfo-deductible-tradeoff",
+          "priminfo-switch-deadline"
+        ]
+      },
+      {
+        "id": "w2-09",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-basic-benefits",
+          "priminfo-supplementary",
+          "priminfo-switch-process",
+          "bag-praxis-model"
+        ]
+      },
+      {
+        "id": "w2-10",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-supplementary",
+          "priminfo-basic-benefits",
+          "priminfo-switch-process",
+          "priminfo-switch-deadline",
+          "priminfo-accident-coverage"
+        ]
+      },
+      {
+        "id": "w2-11",
+        "status": "abstained",
+        "reason": "invalid_citations",
+        "hit": null,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "bag-tel-dig-model",
+          "priminfo-supplementary",
+          "priminfo-switch-process",
+          "priminfo-basic-benefits",
+          "bag-pharm-flex-models"
+        ]
+      },
+      {
+        "id": "w2-12",
+        "status": "abstained",
+        "reason": "invalid_citations",
+        "hit": null,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-basic-benefits",
+          "bag-restricted-choice",
+          "priminfo-accident-coverage",
+          "bag-praxis-model",
+          "priminfo-switch-deadline"
+        ]
+      },
+      {
+        "id": "w2-13",
+        "status": "abstained",
+        "reason": "invalid_citations",
+        "hit": null,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-deductible-tradeoff",
+          "bag-restricted-choice",
+          "priminfo-basic-benefits",
+          "bag-tel-dig-model",
+          "bag-pharm-flex-models"
+        ]
+      },
+      {
+        "id": "w2-14",
+        "status": "answered",
+        "reason": null,
+        "hit": true,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-accident-coverage",
+          "priminfo-basic-benefits",
+          "priminfo-switch-process",
+          "priminfo-deductible-tradeoff",
+          "bag-tel-dig-model"
+        ]
+      },
+      {
+        "id": "w2-15",
+        "status": "abstained",
+        "reason": "invalid_citations",
+        "hit": null,
+        "status_and_retrieval_match": true,
+        "retrieved_document_ids": [
+          "priminfo-supplementary",
+          "bag-pharm-flex-models",
+          "priminfo-basic-benefits",
+          "priminfo-deductible-tradeoff",
+          "priminfo-switch-deadline"
+        ]
+      }
+    ]
+  }
+}
