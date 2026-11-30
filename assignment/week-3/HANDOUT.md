@@ -4,7 +4,7 @@
 
 ## One line description
 
-My agent helps Swiss residents prepare a cited review of their 2027 basic-insurance options using three read-only tools in a guided web app, with a goal of passing at least eight of ten end-to-end evaluation cases.
+My agent helps Swiss residents compare 2027 basic-insurance options in a web app by using three read-only tools to replace separate price and guidance lookups with one brief for human review, with a goal of preparing it in under two minutes and passing at least eight of ten evaluation cases.
 
 ## Why it matters
 
@@ -20,12 +20,12 @@ A resident can work through a renewal comparison step by step and get one brief 
 2. **Compare premiums.** Reuse Week 2’s pricing rules to rank official 2027 offers.
 3. **Retrieve guidance.** Reuse Week 2’s RAG pipeline and its 11 chunks to answer the resident’s question with source links. [Week 2 chunk list and retrieval flow](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag)
 
-The workflow retries a temporary tool failure once. If pricing or guidance is still unavailable, the brief flags what’s missing and shows whatever results are available. The resident reviews the brief and decides what to do. [Tool and recovery code](../../backend/src/insurance_agent/application/workflow.py)
+LangGraph keeps the inputs and tool results for the current run. The form keeps the resident’s choices while they clarify an input, and **Start over** clears them. The workflow retries a temporary tool failure once. If pricing or guidance stays unavailable, it shows any verified results and names what’s missing. The resident reviews the brief and decides what to do. **Workflow steps** shows which steps ran and their outcomes. [Tool and recovery code](../../backend/src/insurance_agent/application/workflow.py)
 
 ## Evaluation
 
-**10 of 10 release scenarios passed.** They included matching the original premium rankings, asking for missing inputs, clarifying an ambiguous location and recovering from simulated tool failures. In one test, a failed pricing lookup returned a partial brief with cited guidance and no prices. [Release tests](../../backend/tests/test_release_assistant.py)
+**10 of 10 release scenarios passed.** They included matching the original rankings, clarifying inputs and recovering from simulated tool failures. A persistent pricing error preserved cited guidance in a partial brief. Two additional checks passed for an unmatched municipality and a failed run with no results. The two-minute target is for a resident using the site and still needs a timed user test. [Release tests](../../backend/tests/test_release_assistant.py)
 
-**Try it.** Use the Zürich example to see a completed review. Change the postcode to **80** and submit again to see the location choices. Both paths were checked on the live demo. [Open the guided demo](https://insurance-week-3-project.vercel.app/assistant)
+**Try it.** Use the Zürich example, prepare the review, then open **Workflow steps**. Change the postcode to **80** and submit again to see the location choices. [Open the guided demo](https://insurance-week-3-project.vercel.app/assistant)
 
 [Week 3 course brief](https://docs.google.com/document/d/1ixizY2Bd-FUkT6nhYPNRVbtP-LFGqUWHP9tB9HgcH6Q/edit) · [Submission form](https://forms.gle/waBYFkkf5xxmcouV9)

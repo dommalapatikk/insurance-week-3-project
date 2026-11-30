@@ -115,8 +115,11 @@ class InsuranceDecisionWorkflow:
                 return LocationStepResult(
                     location=None,
                     outcome=TaskOutcome(
-                        status=TaskStatus.FAILED,
-                        unavailable_capabilities=("location",),
+                        status=TaskStatus.NEEDS_CLARIFICATION,
+                        clarification_field="municipality_query",
+                        clarification_question=(
+                            "I couldn’t find that municipality. Try its name or a four-digit postcode."
+                        ),
                         retry_counts=(("location", location_result.retry_count),),
                     ),
                     retry_count=location_result.retry_count,
@@ -197,6 +200,8 @@ class InsuranceDecisionWorkflow:
         comparison = comparison_result.value
         guidance = guidance_result.value
         status = TaskStatus.COMPLETED if not unavailable else TaskStatus.PARTIAL
+        if unavailable and comparison is None and (guidance is None or guidance.answer is None):
+            status = TaskStatus.FAILED
         return TaskOutcome(
             status=status,
             comparison=comparison,

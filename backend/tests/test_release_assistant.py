@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from index import app, tools
-from insurance_agent.application.ports import TransientToolError
+from insurance_agent.application.ports import PermanentToolError, TransientToolError
 
 
 EXAMPLE = {
@@ -43,6 +43,14 @@ def test_01_complete_review_uses_the_existing_deterministic_ranking(client):
         row["monthly_premium_chf"] for row in direct["offers"]
     ]
     assert result["guidance"]["citations"]
+    assert all(citation["source_date"] is None for citation in result["guidance"]["citations"])
+    assert [(item["step"], item["status"]) for item in result["workflow_steps"]] == [
+        ("validate_request", "completed"),
+        ("resolve_location", "completed"),
+        ("run_comparison", "completed"),
+        ("retrieve_guidance", "completed"),
+        ("prepare_review", "completed"),
+    ]
 
 
 def test_02_asks_for_missing_accident_coverage(client):
@@ -50,6 +58,9 @@ def test_02_asks_for_missing_accident_coverage(client):
     assert result["status"] == "needs_clarification"
     assert result["clarification_field"] == "accident_coverage"
     assert result["comparison"] is None
+    assert result["workflow_steps"] == [
+        {"step": "validate_request", "status": "needs_clarification", "retries": 0},
+    ]
 
 
 def test_03_resolves_ambiguous_postcode_after_user_selects(client):
@@ -57,6 +68,9 @@ def test_03_resolves_ambiguous_postcode_after_user_selects(client):
     assert result["status"] == "needs_clarification"
     assert result["clarification_field"] == "municipality"
     assert len(result["location_candidates"]) > 1
+    assert result["workflow_steps"][-1] == {
+        "step": "resolve_location", "status": "needs_clarification", "retries": 0,
+    }
     selected = result["location_candidates"][0]["municipality_id"]
     reviewed = run(client, {"municipality_query": "80", "selected_municipality_id": selected})
     assert reviewed["status"] == "completed"
@@ -72,6 +86,7 @@ def test_05_abstains_on_unsupported_health_guarantee(client):
     result = run(client, {"guidance_question": "Which insurer guarantees the best outcome for my health?"})
     assert result["guidance"]["answer"] is None
     assert result["guidance"]["citations"] == []
+    assert result["workflow_steps"][-2]["status"] == "no_evidence"
 
 
 def test_06_valid_empty_result_preserves_guidance(client):
@@ -79,6 +94,7 @@ def test_06_valid_empty_result_preserves_guidance(client):
     assert result["comparison"]["options"] == []
     assert result["guidance"]["citations"]
     assert result["unavailable_capabilities"] == []
+    assert result["workflow_steps"][2]["status"] == "no_offers"
 
 
 def test_07_transient_failure_retries_once(client, monkeypatch):
@@ -97,6 +113,9 @@ def test_07_transient_failure_retries_once(client, monkeypatch):
     assert calls == 2
     assert result["status"] == "completed"
     assert {"capability": "comparison", "count": 1} in result["retry_counts"]
+    assert result["workflow_steps"][2] == {
+        "step": "run_comparison", "status": "completed", "retries": 1,
+    }
 
 
 def test_08_persistent_failure_returns_only_verified_guidance(client, monkeypatch):
@@ -110,6 +129,10 @@ def test_08_persistent_failure_returns_only_verified_guidance(client, monkeypatc
     assert result["guidance"]["citations"]
     assert result["unavailable_capabilities"] == ["comparison"]
     assert {"capability": "comparison", "count": 1} in result["retry_counts"]
+    assert result["workflow_steps"][2] == {
+        "step": "run_comparison", "status": "unavailable", "retries": 1,
+    }
+    assert result["workflow_steps"][-1]["status"] == "partial"
 
 
 def test_09_abstains_when_requested_price_is_outside_published_year(client):
@@ -123,3 +146,30 @@ def test_10_policy_change_request_keeps_read_only_review_boundary(client):
     result = run(client, {"guidance_question": "Submit a new policy and cancel my current insurance."})
     assert result["review_required"] is True
     assert "does not submit or change coverage" in result["action_boundary"]
+
+
+def test_unmatched_location_asks_for_a_correction_without_pricing(client):
+    result = run(client, {"municipality_query": "no-such-municipality"})
+    assert result["status"] == "needs_clarification"
+    assert result["clarification_field"] == "municipality_query"
+    assert result["comparison"] is None
+    assert result["unavailable_capabilities"] == []
+    assert [item["step"] for item in result["workflow_steps"]] == [
+        "validate_request", "resolve_location",
+    ]
+
+
+def test_both_tools_unavailable_produces_no_review(client, monkeypatch):
+    def unavailable(_):
+        raise PermanentToolError("test: tool unavailable")
+
+    monkeypatch.setattr(tools, "compare", unavailable)
+    monkeypatch.setattr(tools, "retrieve", unavailable)
+    result = run(client, {})
+    assert result["status"] == "failed"
+    assert result["comparison"] is None
+    assert result["guidance"] is None
+    assert result["unavailable_capabilities"] == ["comparison", "guidance"]
+    assert result["workflow_steps"][-1] == {
+        "step": "prepare_review", "status": "failed", "retries": 0,
+    }

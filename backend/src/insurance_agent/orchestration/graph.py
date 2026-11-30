@@ -14,6 +14,7 @@ from insurance_agent.domain.models import (
     GuidanceResult,
     Request,
     TaskOutcome,
+    TaskStatus,
 )
 
 
@@ -24,6 +25,46 @@ class AgentState(TypedDict, total=False):
     location_step: LocationStepResult
     comparison_step: CapabilityResult[ComparisonResult]
     guidance_step: CapabilityResult[GuidanceResult]
+
+
+class WorkflowStep(TypedDict):
+    step: str
+    status: str
+    retries: int
+
+
+def summarize_steps(state: AgentState, outcome: TaskOutcome) -> list[WorkflowStep]:
+    location = state.get("location_step")
+    comparison = state.get("comparison_step")
+    guidance = state.get("guidance_step")
+    steps: list[WorkflowStep] = [{
+        "step": "validate_request",
+        "status": "completed" if location is not None else "needs_clarification",
+        "retries": 0,
+    }]
+
+    if location is not None:
+        status = "completed"
+        if location.outcome is not None:
+            status = "unavailable" if location.outcome.status is TaskStatus.FAILED else "needs_clarification"
+        steps.append({"step": "resolve_location", "status": status, "retries": location.retry_count})
+
+    if comparison is not None:
+        status = "unavailable"
+        if comparison.value is not None:
+            status = "completed" if comparison.value.options else "no_offers"
+        steps.append({"step": "run_comparison", "status": status, "retries": comparison.retry_count})
+
+    if guidance is not None:
+        status = "unavailable"
+        if guidance.value is not None:
+            status = "completed" if guidance.value.answer else "no_evidence"
+        steps.append({"step": "retrieve_guidance", "status": status, "retries": guidance.retry_count})
+
+    if state.get("workflow_step") == "prepare_review":
+        steps.append({"step": "prepare_review", "status": outcome.status.value, "retries": 0})
+
+    return steps
 
 
 def build_graph(workflow: InsuranceDecisionWorkflow):

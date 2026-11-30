@@ -20,12 +20,28 @@ type Reply = {
   comparison: { options: { insurer: string; model: string; deductible: number; monthly_premium: string }[]; assumptions: string[] } | null;
   guidance: { answer: string | null; abstention_reason: string | null; citations: { citation_id: string; title: string; url: string }[] } | null;
   unavailable_capabilities: string[];
-  retry_counts: { capability: string; count: number }[];
+  workflow_steps?: { step: keyof typeof stepNames; status: keyof typeof stepStatuses; retries: number }[];
   action_boundary: string;
 };
 
 const startingFields = { guidance_question: "What is the basic-insurance deductible?" };
 const models = { standard: "Standard", praxis: "Family doctor", tel_dig: "Telemedicine", flex: "Flexible", pharm: "Pharmacy" };
+const stepNames = {
+  validate_request: "Check comparison details",
+  resolve_location: "Find the municipality",
+  run_comparison: "Look up published premiums",
+  retrieve_guidance: "Find official guidance",
+  prepare_review: "Prepare the review",
+};
+const stepStatuses = {
+  completed: "Complete",
+  needs_clarification: "Waiting for your input",
+  unavailable: "Unavailable",
+  no_offers: "No matching offers",
+  no_evidence: "No supported answer found",
+  partial: "Partial results ready",
+  failed: "No results available for review",
+};
 
 export function GuidedReview() {
   const [fields, setFields] = useState<RequestFields>(startingFields);
@@ -131,7 +147,7 @@ export function GuidedReview() {
       {reply && reply.status !== "needs_clarification" && <section className="guided-review-results" ref={summary} tabIndex={-1} aria-labelledby="review-title">
         <h2 id="review-title">{reply.status === "completed" ? "Review your comparison" : "Your comparison is incomplete"}</h2>
         <p>{reply.action_boundary}</p>
-        {reply.unavailable_capabilities.includes("location") && <p>We couldn’t match this location. Check the municipality or try the postcode.</p>}
+        {reply.unavailable_capabilities.includes("location") && <p>The municipality lookup is temporarily unavailable. Try again shortly.</p>}
         {reply.unavailable_capabilities.includes("comparison") && <p>Premiums are temporarily unavailable. Try again shortly.</p>}
         {reply.unavailable_capabilities.includes("guidance") && <p>Source guidance is temporarily unavailable.</p>}
         {reply.comparison && <>
@@ -151,8 +167,16 @@ export function GuidedReview() {
           <p>{reply.guidance.answer || reply.guidance.abstention_reason}</p>
           {reply.guidance.citations.length > 0 && <ul>{reply.guidance.citations.map((item) => <li key={item.citation_id}><a href={item.url}>{item.title}</a></li>)}</ul>}
         </>}
-        <details><summary>Workflow steps</summary><ul>{reply.retry_counts.map((item) => <li key={item.capability}>{item.capability}: {item.count} retries</li>)}</ul></details>
       </section>}
+      {reply?.workflow_steps?.length ? <details className="guided-review-results">
+        <summary>Workflow steps</summary>
+        <ol>{reply.workflow_steps.map(({ step, status, retries }) => (
+          <li key={step}>
+            <strong>{stepNames[step]}</strong> — {stepStatuses[status]}
+            {retries > 0 && " (retried once)"}
+          </li>
+        ))}</ol>
+      </details> : null}
     </main>
   );
 }

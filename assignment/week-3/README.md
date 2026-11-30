@@ -1,32 +1,48 @@
 # Week 3 — Insurance Decision Assistant
 
-Week 3 is the active project track. Week 2 is paused at its provider-neutral
-core; this Week 3 foundation uses typed ports so its policies can be developed
-and tested before live services are connected.
+The deployed web app prepares a human-review brief from published BAG
+premiums and Week 2’s official-source guidance. [Live app](https://insurance-week-3-project.vercel.app/assistant) · [Assignment handout](HANDOUT.md)
 
-## Implemented
+## How it works
 
-- DDD-style request, location, comparison, citation, guidance, and task-result
-  types.
-- Framework-independent application workflow for required-field
-  clarification, municipality disambiguation, and fixed read-only tool calls.
-- Comparison response checks for requested year and selected model/deductible.
-- Citation-required guidance answers, with abstention represented explicitly.
-- One retry for transient capability errors; invalid responses, persistent
-  failures, and valid empty results are not retried.
-- Explicit partial/failure outcomes and a read-only human-review boundary.
-- A LangGraph state graph with explicit validation, location, comparison,
-  guidance, and review-preparation nodes. It has no persistent checkpointer.
+LangGraph checks the intake fields, resolves the municipality, looks up
+published premiums, retrieves cited guidance, and prepares the result for
+review. The three read-only tools cover the task and fit the course brief’s
+suggested range of three to six tools. The current run holds the validated
+inputs and results. The form retains its inputs for clarification until
+the resident starts over or leaves the page.
 
-## Not yet a submission
+Locations and ranking use the packaged municipality data and the [official
+2027 premium snapshot](../../data/SOURCES.md). Guidance reuses [Week 2’s
+11 chunks](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag).
 
-Live end-to-end validation of the location/comparison adapters, Week 2
-retrieval integration, a user-facing browser UI, the ten-scenario evaluation
-report, and separate deployment remain outstanding. No production service or
-Compare Insurance deployment is changed by the current core.
+## Evaluation and recovery
 
-From the repository root, run:
+The ten release scenarios exercise pricing parity, clarification, source links,
+abstention, empty results, transient and persistent failures, the published-year
+boundary, and human review. Two regression cases also cover an unmatched
+municipality and simultaneous pricing and guidance failure. In the browser,
+**Workflow steps** shows the steps that ran, their outcomes, and any retry.
+
+I asked Codex to reuse the existing comparison and RAG, make tool outcomes
+visible, and test what happens when a tool fails. Testing led to a clearer
+distinction between an unmatched municipality and an unavailable location tool,
+and between a partial brief and a run with no verified results. [Release tests](../../backend/tests/test_release_assistant.py)
+
+With the backend development dependencies installed, run the acceptance and
+recovery scenarios from the backend directory.
 
 ```sh
-make check-week-3 PYTHON=/path/to/python
+python -m pytest -q tests/test_release_assistant.py
 ```
+
+## Demo walkthrough
+
+1. Open the guided app and use the Zürich example. Show the published premiums,
+   source links, and the resident’s review step.
+2. Enter postcode **80**, submit, choose the municipality, and submit again.
+   Open **Workflow steps** to show where the workflow paused.
+3. Show the locally simulated pricing failure with
+   `python -m pytest -q tests/test_release_assistant.py -k persistent_failure`.
+   The test checks that the resident still gets cited guidance and a clear
+   indication that pricing is unavailable.

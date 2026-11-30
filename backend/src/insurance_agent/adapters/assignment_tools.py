@@ -74,11 +74,17 @@ class AssignmentTools:
     def retrieve(self, question: str) -> GuidanceResult:
         result = self._questions.execute(question)
         if result.status.value != "answered":
-            return GuidanceResult(answer=None, abstention_reason="Insufficient evidence to answer this question.")
+            return GuidanceResult(
+                answer=None,
+                abstention_reason=(
+                    "I couldn’t answer that from my sources. Try a question about "
+                    "Swiss basic insurance, deductibles, accident cover or switching insurers."
+                ),
+            )
         citations = tuple(
             Citation(
                 item.chunk.chunk_id, item.chunk.source.title, item.chunk.source.canonical_url,
-                item.chunk.source.published_at or item.chunk.source.fetched_at,
+                item.chunk.source.published_at,
             ) for item in result.evidence if item.chunk.chunk_id in result.citation_ids
         )
         return GuidanceResult(answer=result.answer, citations=citations)

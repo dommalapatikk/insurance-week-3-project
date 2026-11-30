@@ -12,7 +12,7 @@ from insurance_agent.adapters.compare_insurance_http import (
 )
 from insurance_agent.application.workflow import InsuranceDecisionWorkflow
 from insurance_agent.domain.models import Request
-from insurance_agent.orchestration.graph import build_graph
+from insurance_agent.orchestration.graph import build_graph, summarize_steps
 
 
 class AgentRequest(BaseModel):
@@ -130,6 +130,7 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
         return {
             "status": outcome.status.value,
             "workflow_step": state.get("workflow_step"),
+            "workflow_steps": summarize_steps(state, outcome),
             "clarification_field": outcome.clarification_field,
             "clarification_question": outcome.clarification_question,
             "location_candidates": [
