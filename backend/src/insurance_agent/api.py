@@ -5,13 +5,14 @@ from dataclasses import asdict
 from decimal import Decimal
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request as HTTPRequest
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from insurance_agent.adapters.compare_insurance_http import (
     CompareInsuranceHttpAdapter,
 )
+from insurance_agent.adapters.react_model import use_vercel_identity
 from insurance_agent.application.workflow import InsuranceDecisionWorkflow
 from insurance_agent.domain.models import Request
 from insurance_agent.orchestration.graph import build_graph, summarize_steps
@@ -30,10 +31,21 @@ class AgentRequest(BaseModel):
     guidance_question: str | None = Field(default=None, max_length=500)
     monthly_budget_chf: Decimal | None = Field(default=None, gt=0, max_digits=9, decimal_places=2)
     allow_other_models: bool = Field(default=False, strict=True)
+    zurich_example: bool = Field(default=False, strict=True)
+
+    def matches_example(self) -> bool:
+        return (
+            self.zurich_example
+            and self.municipality_query == "8001"
+            and self.birth_year == 1980
+            and self.premium_year == 2027
+            and self.deductibles == (300,)
+        )
 
 
 def create_app(
     workflow: InsuranceDecisionWorkflow | None = None, selector: ToolSelector | None = None,
+    *, example_only: bool = False,
 ) -> FastAPI:
     app = FastAPI(
         title="Insurance Decision Assistant",
@@ -62,14 +74,15 @@ def create_app(
             comparator=adapter,
             guidance_retriever=adapter,
         )
-    graph = build_graph(workflow, selector)
+    graph = build_graph(workflow)
+    react_graph = build_graph(workflow, selector) if selector is not None else None
 
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
     @app.post("/v1/agent/run")
-    def run_agent(payload: AgentRequest) -> dict[str, Any]:
+    def run_agent(payload: AgentRequest, http_request: HTTPRequest) -> dict[str, Any]:
         if (
             payload.birth_year is not None
             and payload.age_category is not None
@@ -93,7 +106,11 @@ def create_app(
                 monthly_budget_chf=payload.monthly_budget_chf,
                 allow_other_models=payload.allow_other_models,
             )
-            state = graph.invoke({"request": request})
+            if react_graph is not None and (not example_only or payload.matches_example()):
+                with use_vercel_identity(http_request.headers.get("x-vercel-oidc-token")):
+                    state = react_graph.invoke({"request": request})
+            else:
+                state = graph.invoke({"request": request})
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

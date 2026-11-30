@@ -316,3 +316,20 @@ def test_react_rejects_disallowed_tool_and_keeps_verified_preferred_price(monkey
     assert result["react_tools"] == ["search_preferred_prices"]
     assert result["comparison"]["options"][0]["monthly_premium"] == "633.00"
     assert lookups == [("standard",)]
+
+
+def test_hosted_demo_uses_model_only_for_the_explicit_example():
+    class Selector:
+        def choose(self, actions, _observations, _timeout):
+            return actions[0]
+
+    workflow = InsuranceDecisionWorkflow(location_resolver=tools, comparator=tools, guidance_retriever=tools)
+    with TestClient(create_app(workflow, Selector(), example_only=True)) as client:
+        regular = run(client, {}, prefix="")
+        substituted = run(client, {"zurich_example": True, "birth_year": 1981}, prefix="")
+        example = run(client, {"zurich_example": True}, prefix="")
+
+    assert regular["execution_mode"] == substituted["execution_mode"] == "workflow"
+    assert regular["react_tools"] == substituted["react_tools"] == []
+    assert example["execution_mode"] == "react"
+    assert example["react_tools"][0] == "search_preferred_prices"

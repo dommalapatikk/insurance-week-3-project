@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 from urllib.parse import urlsplit
@@ -7,6 +9,19 @@ from urllib.parse import urlsplit
 import httpx
 
 from insurance_agent.orchestration.react import Action, Observation, SelectionError
+
+
+_GATEWAY = "https://ai-gateway.vercel.sh/v1"
+_request_identity: ContextVar[str | None] = ContextVar("week3_request_identity", default=None)
+
+
+@contextmanager
+def use_vercel_identity(token: str | None):
+    marker = _request_identity.set(token if os.getenv("VERCEL") == "1" else None)
+    try:
+        yield
+    finally:
+        _request_identity.reset(marker)
 
 
 _INSTRUCTIONS = (
@@ -31,7 +46,8 @@ class ChatToolSelector:
     def __init__(self, model: str, base_url: str, api_key: str | None = None) -> None:
         self._model = model
         self._url = base_url.rstrip("/") + "/chat/completions"
-        self._headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        self._api_key = api_key
+        self._gateway = base_url.rstrip("/") == _GATEWAY
 
     @classmethod
     def from_environment(cls) -> ChatToolSelector | None:
@@ -44,7 +60,7 @@ class ChatToolSelector:
         if target.scheme != "https" and not (loopback and target.scheme == "http"):
             raise ValueError("Use an HTTPS model URL or a local HTTP endpoint.")
         api_key = os.getenv("WEEK3_REACT_API_KEY")
-        if not loopback and not api_key:
+        if not loopback and base_url.rstrip("/") != _GATEWAY and not api_key:
             raise ValueError("Set WEEK3_REACT_API_KEY for a remote model endpoint.")
         return cls(model, base_url, api_key)
 
@@ -81,14 +97,20 @@ class ChatToolSelector:
         messages.append({
             "role": "user", "content": "Available now: " + ", ".join(action.value for action in actions),
         })
+        key = self._api_key or (_request_identity.get() if self._gateway else None)
+        if self._gateway and not key:
+            raise SelectionError("The hosted model identity is unavailable")
+        payload = {
+            "model": self._model, "messages": messages, "tools": tools,
+            "tool_choice": "required", "parallel_tool_calls": False,
+            "temperature": 0, "max_tokens": 96,
+        }
+        if self._gateway:
+            payload["reasoning"] = {"effort": "none"}
         try:
             response = httpx.post(
-                self._url, headers=self._headers, follow_redirects=False, timeout=min(timeout, 4.0),
-                json={
-                    "model": self._model, "messages": messages, "tools": tools,
-                    "tool_choice": "required", "parallel_tool_calls": False,
-                    "temperature": 0, "max_tokens": 96,
-                },
+                self._url, headers={"Authorization": f"Bearer {key}"} if key else {},
+                follow_redirects=False, timeout=min(timeout, 4.0), json=payload,
             )
             response.raise_for_status()
             calls = response.json()["choices"][0]["message"]["tool_calls"]
@@ -100,4 +122,8 @@ class ChatToolSelector:
                 raise SelectionError("The requested tool or arguments are outside the allowed set")
             return action
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
+            if isinstance(exc, httpx.HTTPStatusError):
+                raise SelectionError(f"Model endpoint returned HTTP {exc.response.status_code}") from exc
+            if isinstance(exc, httpx.TimeoutException):
+                raise SelectionError("Model endpoint timed out") from exc
             raise SelectionError("The model returned no valid tool selection") from exc

@@ -15,12 +15,13 @@ type RequestFields = {
   models?: string[];
   monthly_budget_chf?: string;
   allow_other_models?: boolean;
+  zurich_example?: boolean;
 };
 
 const premiumYear = 2027;
 const zurichExample: RequestFields = {
   municipality_query: "8001", birth_year: 1980, accident_coverage: true, deductibles: [300], models: ["standard"],
-  monthly_budget_chf: "600", allow_other_models: true,
+  monthly_budget_chf: "600", allow_other_models: true, zurich_example: true,
 };
 const modelGuidance: Record<string, { title: string; question: string }> = {
   praxis: { title: "Check your doctor or practice", question: "What is a family doctor model?" },
@@ -68,7 +69,11 @@ export function GuidedReview() {
 
   function change(patch: Partial<RequestFields>) {
     if ("municipality_query" in patch) setLocations([]);
-    setFields((current) => ({ ...current, ...patch }));
+    const editedProfile = "municipality_query" in patch || "birth_year" in patch || "deductibles" in patch;
+    setFields((current) => ({
+      ...current, ...patch,
+      zurich_example: editedProfile ? undefined : current.zurich_example,
+    }));
     setReply(null);
     setError("");
   }

@@ -2,11 +2,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+import logging
 from time import monotonic
 from typing import Protocol
 
 from insurance_agent.application.workflow import CapabilityResult, InsuranceDecisionWorkflow
 from insurance_agent.domain.models import ComparisonResult, GuidanceResult, LocationCandidate, Request
+
+
+logger = logging.getLogger(__name__)
 
 
 class Action(StrEnum):
@@ -107,7 +111,8 @@ def run_tool_loop(run: ToolRun, selector: ToolSelector) -> tuple[tuple[Action, .
             action = selector.choose(allowed, tuple(observations), remaining)
             if action not in allowed:
                 raise SelectionError("Action outside the allowed set")
-        except SelectionError:
+        except SelectionError as exc:
+            logger.warning("ReAct switched to the standard workflow: %s", exc)
             break
         if action is Action.FINISH:
             return tuple(item.action for item in observations) + (action,), True

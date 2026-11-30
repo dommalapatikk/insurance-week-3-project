@@ -1,0 +1,65 @@
+{
+  "premium_snapshot": "BAG 2027",
+  "defaults": {
+    "zurich_example": true,
+    "municipality_query": "8001",
+    "birth_year": 1980,
+    "accident_coverage": true,
+    "premium_year": 2027,
+    "deductibles": [300],
+    "models": ["standard"],
+    "guidance_question": "What is the basic-insurance deductible?"
+  },
+  "cases": [
+    {
+      "id": "budget_miss_with_permission",
+      "input": {"monthly_budget_chf": "600", "allow_other_models": true},
+      "expected": {"status": "completed", "lowest_chf": "535.10", "model": "praxis", "budget_met": true, "wider_search": true, "guidance_contains": "first point of contact"}
+    },
+    {
+      "id": "exact_budget_keeps_preferred_model",
+      "input": {"monthly_budget_chf": "633.00", "allow_other_models": true},
+      "expected": {"status": "completed", "lowest_chf": "633.00", "model": "standard", "budget_met": true, "wider_search": false, "guidance_contains": "deductible"}
+    },
+    {
+      "id": "budget_miss_without_permission",
+      "input": {"monthly_budget_chf": "600", "allow_other_models": false},
+      "expected": {"status": "completed", "lowest_chf": "633.00", "model": "standard", "budget_met": false, "wider_search": false, "guidance_contains": "deductible"}
+    },
+    {
+      "id": "wider_search_also_misses_budget",
+      "input": {"monthly_budget_chf": "100", "allow_other_models": true},
+      "expected": {"status": "completed", "lowest_chf": "535.10", "model": "praxis", "budget_met": false, "wider_search": true, "guidance_contains": "first point of contact"}
+    },
+    {
+      "id": "ordinary_comparison_without_budget",
+      "input": {},
+      "expected": {"status": "completed", "lowest_chf": "633.00", "model": "standard", "offer_count": 10, "guidance_contains": "deductible"}
+    },
+    {
+      "id": "all_models_already_in_scope",
+      "input": {"monthly_budget_chf": "550", "models": []},
+      "expected": {"status": "completed", "lowest_chf": "535.10", "model": "praxis", "budget_met": true, "wider_search": false, "guidance_contains": "first point of contact"}
+    },
+    {
+      "id": "accident_cover_preserved",
+      "input": {"accident_coverage": false, "monthly_budget_chf": "600", "guidance_question": "Can I exclude accident cover from basic insurance?"},
+      "expected": {"status": "completed", "lowest_chf": "590.40", "model": "standard", "budget_met": true, "wider_search": false, "guidance_contains": "eight hours", "assumption": "Accident coverage excluded."}
+    },
+    {
+      "id": "no_published_pharmacy_offers",
+      "input": {"models": ["pharm"], "guidance_question": "How does a PHARM pharmacy-first insurance model work?"},
+      "expected": {"status": "completed", "offer_count": 0, "guidance_contains": "partner pharmacy"}
+    },
+    {
+      "id": "ambiguous_municipality_stops_before_pricing",
+      "input": {"municipality_query": "80"},
+      "expected": {"status": "needs_clarification", "clarification_field": "municipality", "offer_count": 0}
+    },
+    {
+      "id": "missing_accident_cover_stops_before_pricing",
+      "input": {"accident_coverage": null},
+      "expected": {"status": "needs_clarification", "clarification_field": "accident_coverage", "offer_count": 0}
+    }
+  ]
+}

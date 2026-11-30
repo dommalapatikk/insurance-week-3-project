@@ -1,5 +1,7 @@
 """Vercel Python-runtime entry point."""
 
+import os
+
 from fastapi import APIRouter
 
 from compare_insurance_api.api.dependencies import get_compare_premiums, get_list_premium_offers
@@ -28,6 +30,9 @@ app.include_router(comparison_routes)
 questions, _, _ = _create_answer_use_case(force_local=True)
 tools = AssignmentTools(comparison, questions)
 workflow = InsuranceDecisionWorkflow(location_resolver=tools, comparator=tools, guidance_retriever=tools)
-app.mount("/agent", create_agent_app(workflow, ChatToolSelector.from_environment()))
+app.mount("/agent", create_agent_app(
+    workflow, ChatToolSelector.from_environment(),
+    example_only=os.getenv("WEEK3_REACT_EXAMPLE_ONLY") == "1",
+))
 
 __all__ = ["app"]
