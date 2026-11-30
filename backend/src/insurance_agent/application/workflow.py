@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TypeVar
 
 from insurance_agent.application.ports import (
@@ -13,6 +13,7 @@ from insurance_agent.application.ports import (
     TransientToolError,
 )
 from insurance_agent.domain.models import (
+    BudgetReview,
     ComparisonProfile,
     ComparisonResult,
     GuidanceResult,
@@ -24,6 +25,14 @@ from insurance_agent.domain.models import (
 )
 
 T = TypeVar("T")
+
+_MODEL_GUIDANCE = {
+    "standard": "What is the basic-insurance deductible?",
+    "praxis": "How does a PRAXIS insurance model work?",
+    "tel_dig": "How does a telemedicine model work?",
+    "pharm": "How does a PHARM pharmacy-first insurance model work?",
+    "flex": "How do FLEX flexible first-contact insurance models work?",
+}
 
 
 @dataclass(frozen=True)
@@ -41,7 +50,7 @@ class LocationStepResult:
 
 
 class InsuranceDecisionWorkflow:
-    """Coordinates fixed, typed, read-only capabilities for one task."""
+    """Coordinates typed, read-only capabilities for one comparison."""
 
     def __init__(
         self,
@@ -64,8 +73,15 @@ class InsuranceDecisionWorkflow:
         if location_step.location is None:
             raise ValueError("location step completed without a resolved municipality")
         comparison_step = self.compare(request, location_step.location)
-        guidance_step = self.retrieve_guidance(request)
-        return self.finalize(location_step, comparison_step, guidance_step)
+        other_models_step = (
+            self.compare_other_models(request, location_step.location)
+            if self.should_check_other_models(request, comparison_step) else None
+        )
+        guidance_step = self.retrieve_guidance(request, comparison_step, other_models_step)
+        return self.finalize(
+            location_step, comparison_step, guidance_step,
+            request=request, other_models_result=other_models_step,
+        )
 
     def validate(self, request: Request) -> TaskOutcome | None:
         missing = _first_missing_field(request)
@@ -165,15 +181,39 @@ class InsuranceDecisionWorkflow:
             lambda: _validated_comparison(self._comparator, profile)
         )
 
+    @staticmethod
+    def should_check_other_models(
+        request: Request, preferred: CapabilityResult[ComparisonResult]
+    ) -> bool:
+        limit = request.monthly_budget_chf
+        return (
+            limit is not None
+            and request.allow_other_models
+            and bool(request.models)
+            and preferred.value is not None
+            and all(offer.monthly_premium > limit for offer in preferred.value.options)
+        )
+
+    def compare_other_models(
+        self, request: Request, location: LocationCandidate
+    ) -> CapabilityResult[ComparisonResult]:
+        return self.compare(replace(request, models=()), location)
+
     def retrieve_guidance(
-        self, request: Request
+        self, request: Request,
+        comparison: CapabilityResult[ComparisonResult] | None = None,
+        other_models: CapabilityResult[ComparisonResult] | None = None,
     ) -> CapabilityResult[GuidanceResult]:
-        if request.guidance_question is None:
+        question = request.guidance_question
+        if request.monthly_budget_chf is not None and request.accident_coverage:
+            pricing = _available_comparison(comparison, other_models)
+            if pricing is not None and pricing.options:
+                question = _MODEL_GUIDANCE.get(pricing.options[0].model, question)
+        if question is None:
             raise ValueError("guidance_question is required")
         return _invoke(
             lambda: _validated_guidance(
-                self._guidance_retriever,
-                request.guidance_question,
+                self._guidance_retriever, question,
             )
         )
 
@@ -182,6 +222,9 @@ class InsuranceDecisionWorkflow:
         location_step: LocationStepResult,
         comparison_result: CapabilityResult[ComparisonResult],
         guidance_result: CapabilityResult[GuidanceResult],
+        *,
+        request: Request | None = None,
+        other_models_result: CapabilityResult[ComparisonResult] | None = None,
     ) -> TaskOutcome:
         if location_step.outcome is not None:
             return location_step.outcome
@@ -196,8 +239,37 @@ class InsuranceDecisionWorkflow:
             unavailable.append("comparison")
         if not guidance_result.available:
             unavailable.append("guidance")
+        if other_models_result is not None:
+            retry_counts.append(("other_models", other_models_result.retry_count))
+            if not other_models_result.available:
+                unavailable.append("other_models")
 
-        comparison = comparison_result.value
+        comparison = _available_comparison(comparison_result, other_models_result)
+        budget = None
+        if request is not None and request.monthly_budget_chf is not None:
+            limit = request.monthly_budget_chf
+            checked = comparison.options if comparison is not None else ()
+            in_budget = tuple(offer for offer in checked if offer.monthly_premium <= limit)
+            complete = comparison is not None and "other_models" not in unavailable
+            preferred = comparison_result.value
+            preferred_lowest = (
+                preferred.options[0].monthly_premium
+                if preferred is not None and preferred.options else None
+            )
+            budget = BudgetReview(
+                monthly_limit_chf=limit,
+                within_budget=bool(in_budget) if complete else None,
+                searched_other_models=other_models_result is not None,
+                preferred_lowest_monthly_chf=preferred_lowest,
+                monthly_difference_chf=(
+                    preferred_lowest - in_budget[0].monthly_premium
+                    if other_models_result is not None and in_budget and preferred_lowest is not None else None
+                ),
+            )
+            if comparison is not None:
+                comparison = replace(
+                    comparison, options=in_budget or checked[:1], total_eligible_offers=None
+                )
         guidance = guidance_result.value
         status = TaskStatus.COMPLETED if not unavailable else TaskStatus.PARTIAL
         if unavailable and comparison is None and (guidance is None or guidance.answer is None):
@@ -208,7 +280,17 @@ class InsuranceDecisionWorkflow:
             guidance=guidance,
             unavailable_capabilities=tuple(unavailable),
             retry_counts=tuple(retry_counts),
+            budget=budget,
         )
+
+
+def _available_comparison(
+    preferred: CapabilityResult[ComparisonResult] | None,
+    other_models: CapabilityResult[ComparisonResult] | None,
+) -> ComparisonResult | None:
+    if other_models is not None and other_models.value is not None:
+        return other_models.value
+    return preferred.value if preferred is not None else None
 
 
 def _first_missing_field(request: Request) -> tuple[str, str] | None:

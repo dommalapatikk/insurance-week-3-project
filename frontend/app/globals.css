@@ -17,6 +17,9 @@
 .guided-review-page small { color: var(--muted); font-size: .8125rem; font-weight: 400; }
 .guided-review-page input, .guided-review-page select { width: 100%; min-height: 44px; padding: 8px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; font-weight: 400; }
 .guided-review-page select:disabled, .guided-review-page button:disabled { opacity: .65; cursor: default; }
+.guided-review-page .guided-review-other-models { display: flex; align-items: flex-start; gap: 10px; align-self: end; padding: 10px 0; }
+.guided-review-other-models input[type="checkbox"] { flex: none; width: 20px; min-height: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--action); }
+.guided-review-other-models small { display: block; margin-top: 2px; }
 .guided-review-notice { margin: 12px 0; color: var(--ink); }
 .guided-review-notice:empty { display: none; }
 .guided-review-actions { display: flex; gap: 8px 12px; flex-wrap: wrap; margin-top: 20px; }
@@ -24,6 +27,9 @@
 .guided-review-actions button[type="submit"] { color: white; background: var(--action); border-color: var(--action); }
 .guided-review-page form, .guided-review-results { scroll-margin-top: 20px; }
 .guided-review-results h2 { margin: 0 0 6px; line-height: 1.2; }
+.guided-review-budget { margin-top: 12px; padding: 12px 14px; background: var(--soft); border-radius: 8px; }
+.guided-review-budget h3 { margin: 0; font-size: 1rem; }
+.guided-review-budget p { margin: 4px 0 0; color: var(--muted); }
 .guided-review-basis { margin: 8px 0 0; color: var(--muted); }
 .guided-review-decision { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 14px; margin: 18px 0 24px; }
 .guided-review-decision:empty { display: none; }
@@ -32,6 +38,7 @@
 .guided-review-lowest { background: var(--action-pale); }
 .guided-review-decision h3 { margin: 0 0 10px; font-size: 1rem; }
 .guided-review-price { margin: 0 0 14px; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.1; letter-spacing: -.035em; }
+.guided-review-price-difference { margin: 0 0 14px; font-size: .875rem; }
 .guided-plan-details { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
 .guided-plan-details span { color: var(--muted); font-size: .875rem; }
 .guided-review-guidance p { margin: 4px 0 8px; }

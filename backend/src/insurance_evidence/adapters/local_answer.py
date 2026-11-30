@@ -42,6 +42,19 @@ class ExtractiveAnswerGenerator:
                     return AnswerDraft(passage.chunk.text, (passage.chunk.chunk_id,))
             return AnswerDraft("", ())
 
+        if normalized == "how does a praxis insurance model work":
+            for passage in evidence:
+                if passage.chunk.document_id == "bag-praxis-model":
+                    return AnswerDraft(
+                        (
+                            "With this model, a designated doctor’s practice or medical "
+                            "centre is your first point of contact. Before choosing, check "
+                            "which practices the insurer accepts and how referrals work."
+                        ),
+                        (passage.chunk.chunk_id,),
+                    )
+            return AnswerDraft("", ())
+
         if normalized in {
             "how does a pharm pharmacy first insurance model work",
             "how do flex flexible first contact insurance models work",

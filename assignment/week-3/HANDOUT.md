@@ -1,33 +1,49 @@
-# Week 3 Assignment Handout
+# Week 3 Insurance Decision Assistant
 
-[Open the live evaluator site](https://insurance-week-3.vercel.app/) · [Start a guided comparison](https://insurance-week-3.vercel.app/assistant) · [View the GitHub repository](https://github.com/dommalapatikk/insurance-week-3-project)
+[Live Week 3 demo](https://insurance-week-3.vercel.app/assistant) · [GitHub code](https://github.com/dommalapatikk/insurance-week-3-project) · [Week 3 course brief](https://docs.google.com/document/d/1ixizY2Bd-FUkT6nhYPNRVbtP-LFGqUWHP9tB9HgcH6Q/edit) · [Submission form](https://forms.gle/waBYFkkf5xxmcouV9)
 
-## One line description
+## One liner
 
-My agent helps Swiss residents compare 2027 basic-insurance options in a web app by using three read-only tools to replace separate price and guidance lookups with one brief for human review, with a goal of preparing it in under two minutes and passing at least eight of ten evaluation cases.
+My agent helps Swiss residents find 2027 basic health insurance within a monthly budget in one web app, using three read-only tools to replace separate price and guidance searches and present offers for the resident to review, with a target of under two minutes and at least eight of ten end-to-end scenarios passing.
 
-## Why it matters
+## Use case
 
-A resident can work through a renewal comparison step by step and get one brief with the prices, assumptions and guidance they need to review their options. [Project brief](PRD.md)
+I extended my Week 2 project for Swiss residents reviewing their renewal. Residents can enter a monthly budget and decide whether the search may consider other insurance models. The result shows the lowest qualifying premium, any change in model and what to check before choosing.
 
-## Architecture
+## Why I chose LangGraph and a bounded search loop
 
-![Week 3 flow diagram showing the guided comparison, clarification, tool recovery and human review](assets/week-3-flow.png)
+I used a **LangGraph pipeline with a bounded search loop** on the code track. Pricing needs a confirmed municipality. If the first search misses the budget and the resident has allowed other models, LangGraph runs the pricing tool again with the model filter widened. The deductible and accident cover remain fixed during that search. [Workflow code](../../backend/src/insurance_agent/orchestration/graph.py)
 
-**Guided workflow.** LangGraph checks the details. If something is missing, such as accident cover, it asks the resident to fill it in before pricing. When it has enough information, it uses three read-only tools. [Workflow code](../../backend/src/insurance_agent/orchestration/graph.py)
+![LangGraph comparison with a conditional second search when the preferred model misses the budget and wider search is allowed](assets/week-3-flow.png)
 
-1. **Resolve location.** Find the municipality and premium region. If there are several matches, ask the resident to choose.
-2. **Compare premiums.** Reuse Week 2’s pricing rules to rank official 2027 offers.
-3. **Retrieve guidance.** Use the selected accident cover or insurance model to choose a guidance topic. Reuse Week 2’s RAG pipeline and its 11 chunks to show what to check before choosing a plan. [Week 2 chunk list and retrieval flow](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag)
+## Tools and data
 
-LangGraph keeps the inputs and tool results for the current run. The form keeps the resident’s choices while they clarify an input, and **Clear details** clears them. The workflow retries a temporary tool failure once. If pricing or guidance stays unavailable, it shows any verified results and names what’s missing. The resident reviews the lowest matching premium, the other offers, and the official guidance. **How this comparison was made** shows tool outcomes on demand. [Tool and recovery code](../../backend/src/insurance_agent/application/workflow.py)
+1. **Resolve the municipality.** Match the postcode or place name using the swisstopo locality data and BAG’s 2027 premium regions.
+2. **Compare premiums.** Use the existing comparison engine to filter and rank the official 2027 BAG premium snapshot. It returns exact published monthly prices before subsidies.
+3. **Retrieve cited guidance.** Use the lowest returned plan model or the resident’s accident-cover choice to choose a topic. Keyword retrieval searches Week 2’s RAG corpus of 11 chunks from five official BAG and Priminfo pages.
 
-I chose a fixed LangGraph workflow because the municipality and premium region must be resolved before pricing. That applies Session 1’s advice to use only as much autonomy as the task needs. Session 2 confirmed that Week 2 can be extended, and the three tools run directly in one app.
+[Premium and municipality data](../../data/SOURCES.md) · [Week 2 guidance and chunk list](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag)
+
+## State and human review
+
+LangGraph holds the inputs and tool results for one run. If a required field is missing or several municipalities match, the resident can clarify and resubmit with their other choices intact. The form keeps those choices for the current visit. During the final review, the resident checks the results and makes any decision about switching.
+
+## Error recovery
+
+A temporary tool failure gets one retry. If the wider search fails, the app keeps the preferred-model price and marks the budget check incomplete. If the search succeeds and every price exceeds the budget, it shows the lowest checked price and explains that the goal was missed. [Recovery code](../../backend/src/insurance_agent/application/workflow.py)
+
+## How I built and tested it
+
+I used Copilot for the initial design and Codex to integrate and test the workflow. My instructions were to reuse the existing pricing and guidance tools, give Week 3 its own URL, and verify what happens when a tool fails.
+
+I moved the tool history into **How this comparison was made** and put prices and plan trade-offs first. I then added the budget so the first price result could change the next action. The resident’s consent controls what can change while the search runs.
 
 ## Evaluation
 
-**10 of 10 release scenarios passed.** They included matching the original rankings, clarifying inputs and recovering from simulated tool failures. A persistent pricing error preserved cited guidance in a partial brief. Two additional checks passed for an unmatched municipality and a failed run with no results. The two-minute target is for a resident using the site and still needs a timed user test. [Release tests](../../backend/tests/test_release_assistant.py)
+**17 release and regression checks passed**, including five budget cases covering an exact match, permission, successful expansion, a budget miss and a failed wider search. The two-minute target still needs a timed resident test. [Release tests](../../backend/tests/test_release_assistant.py)
 
-**Try it.** Select **Use Zürich example** and then **Compare plans**. The lowest matching monthly premium appears beside a note on what to check before choosing. Change accident cover to **Exclude from my health insurance** and compare again to see guidance on accident cover through work. Enter **80** as the postcode to try the municipality clarification. [Open the guided demo](https://insurance-week-3.vercel.app/assistant)
+## Try the live demo
 
-[Week 3 course brief](https://docs.google.com/document/d/1ixizY2Bd-FUkT6nhYPNRVbtP-LFGqUWHP9tB9HgcH6Q/edit) · [Submission form](https://forms.gle/waBYFkkf5xxmcouV9)
+1. Choose **Use Zürich example**, then **Compare plans**. The preferred model starts at CHF 633.00. The wider search finds an HMO plan at **CHF 535.10 per month** under the CHF 600 budget, with the same deductible and accident cover.
+2. Clear **Check other insurance models if needed** and compare again. The app shows that the preferred model misses the budget. Open **How this comparison was made** to see the steps that ran.
+3. Enter **80** as the postcode to demonstrate the municipality clarification and resubmit after choosing a match.

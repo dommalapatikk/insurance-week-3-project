@@ -24,6 +24,7 @@ class AgentState(TypedDict, total=False):
     outcome: TaskOutcome | None
     location_step: LocationStepResult
     comparison_step: CapabilityResult[ComparisonResult]
+    other_models_step: CapabilityResult[ComparisonResult]
     guidance_step: CapabilityResult[GuidanceResult]
 
 
@@ -49,11 +50,15 @@ def summarize_steps(state: AgentState, outcome: TaskOutcome) -> list[WorkflowSte
             status = "unavailable" if location.outcome.status is TaskStatus.FAILED else "needs_clarification"
         steps.append({"step": "resolve_location", "status": status, "retries": location.retry_count})
 
-    if comparison is not None:
-        status = "unavailable"
-        if comparison.value is not None:
-            status = "completed" if comparison.value.options else "no_offers"
-        steps.append({"step": "run_comparison", "status": status, "retries": comparison.retry_count})
+    for name, result in (
+        ("run_comparison", comparison),
+        ("compare_other_models", state.get("other_models_step")),
+    ):
+        if result is not None:
+            status = "unavailable"
+            if result.value is not None:
+                status = "completed" if result.value.options else "no_offers"
+            steps.append({"step": name, "status": status, "retries": result.retry_count})
 
     if guidance is not None:
         status = "unavailable"
@@ -95,6 +100,13 @@ def build_graph(workflow: InsuranceDecisionWorkflow):
         location_step = state["location_step"]
         if location_step.location is None:
             raise ValueError("comparison step requires a resolved municipality")
+        if "comparison_step" in state:
+            return {
+                "workflow_step": "compare_other_models",
+                "other_models_step": workflow.compare_other_models(
+                    state["request"], location_step.location,
+                ),
+            }
         return {
             "workflow_step": "run_comparison",
             "comparison_step": workflow.compare(
@@ -102,10 +114,19 @@ def build_graph(workflow: InsuranceDecisionWorkflow):
             ),
         }
 
+    def route_after_comparison(state: AgentState) -> str:
+        if "other_models_step" not in state and workflow.should_check_other_models(
+            state["request"], state["comparison_step"],
+        ):
+            return "search_again"
+        return "guidance"
+
     def retrieve_guidance(state: AgentState) -> AgentState:
         return {
             "workflow_step": "retrieve_guidance",
-            "guidance_step": workflow.retrieve_guidance(state["request"]),
+            "guidance_step": workflow.retrieve_guidance(
+                state["request"], state["comparison_step"], state.get("other_models_step"),
+            ),
         }
 
     def prepare_review(state: AgentState) -> AgentState:
@@ -115,6 +136,8 @@ def build_graph(workflow: InsuranceDecisionWorkflow):
                 state["location_step"],
                 state["comparison_step"],
                 state["guidance_step"],
+                request=state["request"],
+                other_models_result=state.get("other_models_step"),
             ),
         }
 
@@ -135,7 +158,11 @@ def build_graph(workflow: InsuranceDecisionWorkflow):
         route_after_location,
         {"continue": "run_comparison", "stop": END},
     )
-    graph.add_edge("run_comparison", "retrieve_guidance")
+    graph.add_conditional_edges(
+        "run_comparison",
+        route_after_comparison,
+        {"search_again": "run_comparison", "guidance": "retrieve_guidance"},
+    )
     graph.add_edge("retrieve_guidance", "prepare_review")
     graph.add_edge("prepare_review", END)
 

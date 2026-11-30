@@ -7,7 +7,9 @@ premiums and Week 2’s official-source guidance. [Live app](https://insurance-w
 
 LangGraph checks the intake fields, resolves the municipality, looks up
 published premiums, retrieves cited guidance, and prepares the result for
-review. The three read-only tools cover the task and fit the course brief’s
+review. If the first comparison misses the monthly budget and the resident
+allows other insurance models, the pricing step runs again with a wider
+model filter. The three read-only tools cover the task and fit the course brief’s
 suggested range of three to six tools. The current run holds the validated
 inputs and results. The form retains its inputs for clarification until
 the resident starts over or leaves the page.
@@ -35,8 +37,9 @@ Locations and ranking use the packaged municipality data and the [official
 The ten release scenarios exercise pricing parity, clarification, source links,
 abstention, empty results, transient and persistent failures, the published-year
 boundary, and human review. Two regression cases also cover an unmatched
-municipality and simultaneous pricing and guidance failure. In the browser,
-**Workflow steps** shows the steps that ran, their outcomes, and any retry.
+municipality and simultaneous pricing and guidance failure. Five additional
+checks cover the budget loop. In the browser, **How this comparison was made**
+shows the steps that ran, their outcomes, and any retry.
 
 I asked Codex to reuse the existing comparison and RAG, make tool outcomes
 visible, and test what happens when a tool fails. Testing led to a clearer
@@ -52,10 +55,12 @@ python -m pytest -q tests/test_release_assistant.py
 
 ## Demo walkthrough
 
-1. Open the guided app and use the Zürich example. Show the published premiums,
-   source links, and the resident’s review step.
-2. Enter postcode **80**, submit, choose the municipality, and submit again.
-   See where **Workflow steps** shows that the run needed a selection.
+1. Open the guided app and use the Zürich example. The preferred price misses
+   CHF 600, and searching other models finds a CHF 535.10 HMO offer with the
+   same deductible and accident cover.
+2. Clear permission to check other models and compare again. Expand
+   **How this comparison was made** to see the shorter tool sequence. Enter
+   postcode **80** to demonstrate clarification before pricing.
 3. Show the locally simulated pricing failure with
    `python -m pytest -q tests/test_release_assistant.py -k persistent_failure`.
    The test checks that the resident still gets cited guidance and a clear

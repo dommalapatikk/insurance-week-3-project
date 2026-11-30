@@ -6,7 +6,7 @@ This release reuses Week 2’s comparison and cited Q&A. **Start a guided compar
 
 ## Test it
 
-Open **Start a guided comparison**, choose **Use Zürich example**, and select **Compare plans**. The result leads with the lowest matching monthly premium and guidance tied to the cover or model selected. Enter **80** as the postcode and compare again to try the municipality clarification. Expand **How this comparison was made** to inspect the tool outcomes.
+Open **Start a guided comparison**, choose **Use Zürich example**, and select **Compare plans**. Free choice of doctor starts at CHF 633.00, so the app uses the example’s permission to search other models and finds a CHF 535.10 HMO plan under the CHF 600 budget. Clear **Check other insurance models if needed** to see the result for the preferred model alone. Expand **How this comparison was made** to inspect the tools that ran.
 
 The public evaluator uses the original Week 2 source-grounded retrieval and answer flow in its provider-free mode. Public questions require no access code or paid model call. The existing optional OpenAI and Pinecone provider path is separate.
 
@@ -14,7 +14,7 @@ The public evaluator uses the original Week 2 source-grounded retrieval and answ
 
 Prices use a read-only snapshot of the [BAG 2027 premium catalogue](https://opendata.swiss/de/dataset/health-insurance-premiums), with provenance and pinned input checksums in [data/SOURCES.md](data/SOURCES.md). The same ranking code serves both releases. Results are gross monthly premiums, without subsidies or estimated medical costs.
 
-The [ten release scenarios](backend/tests/test_release_assistant.py) cover actual ranking parity, missing inputs, ambiguous locations, cited guidance, abstention, empty results, retry and partial failure, the published-year boundary, and the read-only review boundary. The transient and persistent failure tests inject faults locally.
+The [release checks](backend/tests/test_release_assistant.py) cover pricing parity, clarification, cited guidance, retries and the budget loop. The transient and persistent failure tests inject faults locally.
 
 ## Local development
 

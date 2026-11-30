@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import asdict
+from decimal import Decimal
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -26,6 +27,8 @@ class AgentRequest(BaseModel):
     deductibles: tuple[int, ...] = ()
     models: tuple[str, ...] = ()
     guidance_question: str | None = Field(default=None, max_length=500)
+    monthly_budget_chf: Decimal | None = Field(default=None, gt=0, max_digits=9, decimal_places=2)
+    allow_other_models: bool = Field(default=False, strict=True)
 
 
 def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
@@ -84,6 +87,8 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
                 deductibles=payload.deductibles,
                 models=payload.models,
                 guidance_question=payload.guidance_question,
+                monthly_budget_chf=payload.monthly_budget_chf,
+                allow_other_models=payload.allow_other_models,
             )
             state = graph.invoke({"request": request})
         except ValueError as exc:
@@ -132,6 +137,7 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
 
         location = state.get("location_step")
         resolved_location = location.location if location else None
+        budget = outcome.budget
         return {
             "status": outcome.status.value,
             "workflow_step": state.get("workflow_step"),
@@ -149,6 +155,19 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
                 for candidate in outcome.location_candidates
             ],
             "comparison": comparison,
+            "budget": {
+                "monthly_limit_chf": str(budget.monthly_limit_chf),
+                "within_budget": budget.within_budget,
+                "searched_other_models": budget.searched_other_models,
+                "preferred_lowest_monthly_chf": (
+                    str(budget.preferred_lowest_monthly_chf)
+                    if budget.preferred_lowest_monthly_chf is not None else None
+                ),
+                "monthly_difference_chf": (
+                    str(budget.monthly_difference_chf)
+                    if budget.monthly_difference_chf is not None else None
+                ),
+            } if budget else None,
             "guidance": guidance,
             "unavailable_capabilities": list(outcome.unavailable_capabilities),
             "retry_counts": [

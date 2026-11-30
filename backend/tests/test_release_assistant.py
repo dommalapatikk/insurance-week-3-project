@@ -1,5 +1,7 @@
 """Week 3 acceptance scenarios for the deployed API composition."""
 
+from decimal import Decimal
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -184,4 +186,77 @@ def test_both_tools_unavailable_produces_no_review(client, monkeypatch):
     assert result["unavailable_capabilities"] == ["comparison", "guidance"]
     assert result["workflow_steps"][-1] == {
         "step": "prepare_review", "status": "failed", "retries": 0,
+    }
+
+
+def test_budget_honours_limit_and_keeps_preferred_model_if_it_fits(client):
+    result = run(client, {"monthly_budget_chf": "633.00", "allow_other_models": True})
+    assert result["budget"]["within_budget"] is True
+    assert result["budget"]["searched_other_models"] is False
+    assert [
+        (offer["model"], offer["monthly_premium"])
+        for offer in result["comparison"]["options"]
+    ] == [("standard", "633.00")]
+
+
+def test_budget_stops_at_preferred_model_by_default(client):
+    result = run(client, {"monthly_budget_chf": "600"})
+    assert result["budget"]["within_budget"] is False
+    assert result["budget"]["searched_other_models"] is False
+    assert result["comparison"]["options"][0]["monthly_premium"] == "633.00"
+
+
+def test_budget_observes_miss_then_checks_allowed_models_and_changes_guidance(client, monkeypatch):
+    original_compare = tools.compare
+    profiles = []
+
+    def capture(profile):
+        profiles.append(profile)
+        return original_compare(profile)
+
+    monkeypatch.setattr(tools, "compare", capture)
+    result = run(client, {"monthly_budget_chf": "600", "allow_other_models": True})
+    assert result["budget"] == {
+        "monthly_limit_chf": "600", "within_budget": True,
+        "searched_other_models": True, "preferred_lowest_monthly_chf": "633.00",
+        "monthly_difference_chf": "97.90",
+    }
+    preferred, expanded = profiles
+    assert preferred.models == ("standard",) and expanded.models == ()
+    assert preferred.deductibles == expanded.deductibles == (300,)
+    assert preferred.accident_coverage == expanded.accident_coverage is True
+    assert preferred.municipality_id == expanded.municipality_id
+    assert result["comparison"]["options"][0]["monthly_premium"] == "535.10"
+    assert result["comparison"]["options"][0]["model"] == "praxis"
+    assert all(Decimal(offer["monthly_premium"]) <= 600 for offer in result["comparison"]["options"])
+    assert "first point of contact" in result["guidance"]["answer"]
+    assert result["guidance"]["citations"][0]["title"] == "PRAXIS first-contact model"
+    assert result["workflow_steps"][3] == {
+        "step": "compare_other_models", "status": "completed", "retries": 0,
+    }
+
+
+def test_budget_returns_only_the_lowest_checked_price_when_none_fit(client):
+    result = run(client, {"monthly_budget_chf": "1", "allow_other_models": True})
+    assert result["budget"]["within_budget"] is False
+    assert result["budget"]["searched_other_models"] is True
+    assert [offer["monthly_premium"] for offer in result["comparison"]["options"]] == ["535.10"]
+
+
+def test_budget_reports_incomplete_search_when_other_models_are_unavailable(client, monkeypatch):
+    original_compare = tools.compare
+
+    def fail_expansion(profile):
+        if not profile.models:
+            raise TransientToolError("test: wider lookup temporarily unavailable")
+        return original_compare(profile)
+
+    monkeypatch.setattr(tools, "compare", fail_expansion)
+    result = run(client, {"monthly_budget_chf": "600", "allow_other_models": True})
+    assert result["status"] == "partial"
+    assert result["budget"]["within_budget"] is None
+    assert result["comparison"]["options"][0]["monthly_premium"] == "633.00"
+    assert "other_models" in result["unavailable_capabilities"]
+    assert result["workflow_steps"][3] == {
+        "step": "compare_other_models", "status": "unavailable", "retries": 1,
     }

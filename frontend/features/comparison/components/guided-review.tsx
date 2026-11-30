@@ -13,11 +13,14 @@ type RequestFields = {
   accident_coverage?: boolean;
   deductibles?: number[];
   models?: string[];
+  monthly_budget_chf?: string;
+  allow_other_models?: boolean;
 };
 
 const premiumYear = 2027;
 const zurichExample: RequestFields = {
   municipality_query: "8001", birth_year: 1980, accident_coverage: true, deductibles: [300], models: ["standard"],
+  monthly_budget_chf: "600", allow_other_models: true,
 };
 const modelGuidance: Record<string, { title: string; question: string }> = {
   praxis: { title: "Check your doctor or practice", question: "What is a family doctor model?" },
@@ -26,11 +29,11 @@ const modelGuidance: Record<string, { title: string; question: string }> = {
   flex: { title: "Check which services you can contact first", question: "How do FLEX flexible first-contact insurance models work?" },
 };
 
-function guidanceFor(fields: RequestFields) {
+function guidanceFor(fields: RequestFields, resultModel?: string) {
   if (fields.accident_coverage === false) {
     return { title: "Confirm your accident cover through work", question: "Can I exclude accident cover from basic insurance?" };
   }
-  return modelGuidance[fields.models?.[0] ?? ""] ?? {
+  return modelGuidance[resultModel ?? fields.models?.[0] ?? ""] ?? {
     title: "Consider the deductible as well as the monthly price",
     question: "What is the basic-insurance deductible?",
   };
@@ -105,7 +108,7 @@ export function GuidedReview() {
     <main className="guided-review-page">
       <a href="/">Week 3 Project home</a>
       <h1>Compare your 2027 health insurance premiums</h1>
-      <p>See published monthly prices for the cover you want and what to check before you choose a plan.</p>
+      <p>See published prices for the cover you want. Set a monthly budget to see which plans fit.</p>
       <form id="comparison-details" ref={form} tabIndex={-1} onSubmit={submit}>
         <fieldset disabled={loading}>
           <legend>Your details</legend>
@@ -164,12 +167,35 @@ export function GuidedReview() {
           </label>
           <label>Insurance model
             <select value={fields.models?.[0] ?? ""}
-              onChange={({ target }) => change({ models: target.value ? [target.value] : undefined })}>
+              onChange={({ target }) => change({
+                models: target.value ? [target.value] : undefined,
+                allow_other_models: undefined,
+              })}>
               <option value="">Any insurance model</option>
               {modelChoices.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </select>
             {selectedModel?.description && <small>{selectedModel.description}</small>}
           </label>
+          <label>Monthly budget (CHF)
+            <input
+              name="monthly_budget_chf" type="number" inputMode="decimal" step="0.01"
+              min="0.01" max="9999999.99" placeholder="e.g. 600" value={fields.monthly_budget_chf ?? ""}
+              onChange={({ target }) => change({
+                monthly_budget_chf: target.value || undefined,
+                allow_other_models: target.value ? fields.allow_other_models : undefined,
+              })}
+            />
+          </label>
+          {fields.monthly_budget_chf && selectedModel && (
+            <label className="guided-review-other-models">
+              <input type="checkbox" checked={fields.allow_other_models ?? false}
+                onChange={({ target }) => change({ allow_other_models: target.checked })} />
+              <span>
+                Check other insurance models if needed
+                <small>Your other choices stay in place.</small>
+              </span>
+            </label>
+          )}
         </fieldset>
         <p className="guided-review-notice" role="status">
           {loading ? "Finding published premiums…" : error || reply?.clarification_question}
@@ -185,7 +211,8 @@ export function GuidedReview() {
       {reply && !loading && reply.status !== "needs_clarification" && (
         <GuidedReviewResults
           reply={reply}
-          guidanceTitle={guidance.title}
+          guidanceTitle={guidanceFor(fields, reply.budget ? reply.comparison?.options[0]?.model : undefined).title}
+          preferredModel={selectedModel?.label}
           accidentCoverage={fields.accident_coverage}
           summary={summary}
         />

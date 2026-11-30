@@ -18,8 +18,18 @@ class Request:
     models: tuple[str, ...] = ()
     guidance_question: str | None = None
     selected_municipality_id: str | None = None
+    monthly_budget_chf: Decimal | None = None
+    allow_other_models: bool = False
 
     def __post_init__(self) -> None:
+        if self.monthly_budget_chf is not None and (
+            not isinstance(self.monthly_budget_chf, Decimal)
+            or not self.monthly_budget_chf.is_finite()
+            or self.monthly_budget_chf <= 0
+        ):
+            raise ValueError("monthly_budget_chf must be a positive amount")
+        if type(self.allow_other_models) is not bool:
+            raise ValueError("allow_other_models must be a boolean")
         if self.accident_coverage is not None and type(self.accident_coverage) is not bool:
             raise ValueError("accident_coverage must be a boolean")
         if self.birth_year is not None and type(self.birth_year) is not int:
@@ -229,6 +239,15 @@ class TaskStatus(StrEnum):
 
 
 @dataclass(frozen=True)
+class BudgetReview:
+    monthly_limit_chf: Decimal
+    within_budget: bool | None
+    searched_other_models: bool
+    preferred_lowest_monthly_chf: Decimal | None
+    monthly_difference_chf: Decimal | None
+
+
+@dataclass(frozen=True)
 class TaskOutcome:
     status: TaskStatus
     comparison: ComparisonResult | None = None
@@ -242,6 +261,7 @@ class TaskOutcome:
     action_boundary: str = (
         "Informational only. This assistant does not submit or change coverage."
     )
+    budget: BudgetReview | None = None
 
     def __post_init__(self) -> None:
         if self.status is TaskStatus.NEEDS_CLARIFICATION:

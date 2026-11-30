@@ -12,6 +12,14 @@ type Offer = {
   monthly_premium: string;
 };
 
+type Budget = {
+  monthly_limit_chf: string;
+  within_budget: boolean | null;
+  searched_other_models: boolean;
+  preferred_lowest_monthly_chf: string | null;
+  monthly_difference_chf?: string | null;
+};
+
 export type GuidedComparisonReply = {
   status: "needs_clarification" | "completed" | "partial" | "failed";
   clarification_field: string | null;
@@ -19,6 +27,7 @@ export type GuidedComparisonReply = {
   location_candidates: Location[];
   resolved_location?: (Location & { premium_region: string }) | null;
   comparison: { options: Offer[]; total_eligible_offers?: number | null } | null;
+  budget?: Budget | null;
   guidance: { answer: string | null; citations: { citation_id: string; title: string; url: string }[] } | null;
   unavailable_capabilities: string[];
   workflow_steps?: { step: keyof typeof stepNames; status: keyof typeof stepStatuses; retries: number }[];
@@ -28,6 +37,7 @@ const stepNames = {
   validate_request: "Input validation",
   resolve_location: "Municipality lookup",
   run_comparison: "Premium comparison",
+  compare_other_models: "Search across insurance models",
   retrieve_guidance: "Official guidance",
   prepare_review: "Review",
 };
@@ -74,11 +84,38 @@ function WorkflowDetails({ reply }: { reply: GuidedComparisonReply }) {
   );
 }
 
+function BudgetSummary({ budget, preferredModel }: { budget: Budget; preferredModel?: string }) {
+  const limit = formatCurrency(Number(budget.monthly_limit_chf));
+  const preferred = preferredModel ?? "Your preferred model";
+  return (
+    <div className="guided-review-budget">
+      <h3>
+        {budget.within_budget === null
+          ? `The ${limit} monthly budget check is incomplete`
+          : budget.within_budget
+            ? `Plans within your ${limit} monthly budget`
+            : `No plans found within your ${limit} monthly budget`}
+      </h3>
+      {budget.searched_other_models && (
+        <p>
+          {budget.preferred_lowest_monthly_chf === null
+            ? `${preferred} had no published offers for these choices.`
+            : `${preferred} started at ${formatCurrency(Number(budget.preferred_lowest_monthly_chf))} per month.`}
+          {" "}{budget.within_budget === null
+            ? "We tried to check other insurance models, keeping your other choices."
+            : "We also checked other insurance models, keeping your other choices."}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function GuidedReviewResults({
-  reply, guidanceTitle, accidentCoverage, summary,
+  reply, guidanceTitle, preferredModel, accidentCoverage, summary,
 }: {
   reply: GuidedComparisonReply;
   guidanceTitle: string;
+  preferredModel?: string;
   accidentCoverage?: boolean;
   summary: Ref<HTMLElement>;
 }) {
@@ -86,6 +123,7 @@ export function GuidedReviewResults({
   const total = reply.comparison?.total_eligible_offers;
   const shown = reply.comparison?.options.length ?? 0;
   const location = reply.resolved_location;
+  const budget = reply.budget;
   const guidanceLinks = [...new Map(
     reply.guidance?.citations.map((citation) => [citation.url, citation]),
   ).values()];
@@ -95,11 +133,14 @@ export function GuidedReviewResults({
       <h2 id="review-title">
         {location ? `2027 premiums for ${location.name}` : "Your 2027 comparison"}
       </h2>
+      {budget && <BudgetSummary budget={budget} preferredModel={preferredModel} />}
       {lowest && (
         <p className="guided-review-basis">
           {total != null && total > shown
             ? `Showing the ${shown} lowest monthly premiums from ${total} matching plans.`
-            : `${shown} matching ${shown === 1 ? "plan" : "plans"} shown.`}
+                : budget?.within_budget === true
+                  ? `${shown} ${shown === 1 ? "plan" : "plans"} shown within budget.`
+                  : budget ? "" : `${shown} matching ${shown === 1 ? "plan" : "plans"} shown.`}
           {" "}Accident cover {accidentCoverage ? "included" : "excluded"}.
         </p>
       )}
@@ -109,13 +150,21 @@ export function GuidedReviewResults({
       {reply.unavailable_capabilities.includes("comparison") && (
         <p>Premiums are temporarily unavailable. Try again shortly.</p>
       )}
+      {reply.unavailable_capabilities.includes("other_models") && (
+        <p>Prices for other insurance models are temporarily unavailable. Any price shown below is from your preferred model.</p>
+      )}
       {reply.comparison && !lowest && (
         <p>No published plans match these choices. Try another deductible or insurance model.</p>
       )}
       <div className="guided-review-decision">
         {lowest && <div className="guided-review-lowest">
-          <h3>Lowest monthly premium</h3>
+          <h3>{budget && budget.within_budget !== true ? "Lowest price found" : "Lowest monthly premium"}</h3>
           <p className="guided-review-price">{formatCurrency(Number(lowest.monthly_premium))}</p>
+          {budget?.monthly_difference_chf && (
+            <p className="guided-review-price-difference">
+              {formatCurrency(Number(budget.monthly_difference_chf))} less per month than the lowest price in your preferred model
+            </p>
+          )}
           <PlanDetails offer={lowest} />
         </div>}
         {reply.guidance?.answer && <aside className="guided-review-guidance" aria-labelledby="guidance-title">
