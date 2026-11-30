@@ -11,6 +11,8 @@ export function AdvisorComposer({
 }) {
   const [demoAccessCode, setDemoAccessCode] = useState("");
   const codeInput = useRef<HTMLInputElement>(null);
+  const latest = flow.messages.at(-1);
+  const visibleQuestions = latest?.suggestedQuestions ?? suggestions;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -75,8 +77,8 @@ export function AdvisorComposer({
       </form>
       {flow.chatNotice && <p className="guide-notice" role="status">{flow.chatNotice}</p>}
 
-      {suggestions.length > 0 && <div className="advisor-suggestions" aria-label="Suggested questions">
-        {suggestions.map((question) => (
+      {visibleQuestions.length > 0 && <div className="advisor-suggestions" aria-label="Suggested questions">
+        {visibleQuestions.map((question) => (
           <button disabled={flow.isSending} key={question} onClick={() => askSuggestion(question)} type="button">
             {question}
           </button>

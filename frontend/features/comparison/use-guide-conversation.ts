@@ -73,6 +73,7 @@ export function useGuideConversation(
       if (!response.message) throw new Error(response.detail || "No response.");
       setMessages((current) => [...current, {
         id: makeId(), role: "assistant", content: response.message!, citations: response.citations,
+        suggestedQuestions: response.suggested_questions,
       }]);
       onResponse(response);
     } catch (error) {

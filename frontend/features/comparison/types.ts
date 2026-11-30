@@ -3,6 +3,7 @@ export type Message = {
   role: "assistant" | "user";
   content: string;
   citations?: ChatCitation[];
+  suggestedQuestions?: string[];
 };
 
 export type ChatCitation = {
@@ -142,6 +143,7 @@ export type ChatResponse = {
   thread_id?: string;
   comparison?: PremiumSearchResponse;
   citations?: ChatCitation[];
+  suggested_questions?: string[];
   profile?: ChatProfile;
 };
 

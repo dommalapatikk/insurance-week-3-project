@@ -5,6 +5,15 @@ import re
 from insurance_evidence.domain.models import AnswerDraft, RetrievedPassage
 
 
+_BASIC_INSURANCE = r"(?:(?:swiss|compulsory|mandatory|basic|health) )*insurance"
+_BASIC_QUESTION = re.compile(
+    rf"(?:please |can you )?(?:what (?:is|s) (?:the )?{_BASIC_INSURANCE}"
+    rf"|what does {_BASIC_INSURANCE} (?:cover|mean)"
+    rf"|how does {_BASIC_INSURANCE} work"
+    rf"|(?:explain|tell me about) {_BASIC_INSURANCE})(?: in switzerland)?(?: please)?"
+)
+
+
 class ExtractiveAnswerGenerator:
     """Generates a short extractive draft only from retrieved passages."""
 
@@ -13,7 +22,7 @@ class ExtractiveAnswerGenerator:
         question: str,
         evidence: list[RetrievedPassage],
     ) -> AnswerDraft:
-        normalized = re.sub(r"[^a-z0-9]+", " ", question.casefold())
+        normalized = re.sub(r"[^a-z0-9]+", " ", question.casefold()).strip()
         if any(
             term in normalized
             for term in (
@@ -25,6 +34,12 @@ class ExtractiveAnswerGenerator:
                 "medical advice",
             )
         ):
+            return AnswerDraft("", ())
+
+        if _BASIC_QUESTION.fullmatch(normalized):
+            for passage in evidence:
+                if passage.chunk.document_id == "priminfo-basic-benefits":
+                    return AnswerDraft(passage.chunk.text, (passage.chunk.chunk_id,))
             return AnswerDraft("", ())
 
         deductible_terms = (

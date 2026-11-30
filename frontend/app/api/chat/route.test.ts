@@ -78,14 +78,25 @@ describe("Week 2 Ask integration", () => {
     expect(fetchUpstream.mock.calls[0][1]?.headers).toEqual({ "Content-Type": "application/json" });
   });
 
-  it("shows an abstention without attaching passages as if they supported an answer", async () => {
+  it("explains the fallback and offers two in-scope questions without falsely citing evidence", async () => {
     fetchUpstream.mockResolvedValue(Response.json({
       status: "abstained", reason: "insufficient_evidence", evidence: [{ chunk_id: "weak" }],
     }));
 
     expect(await (await ask()).json()).toEqual({
       thread_id: "test-thread",
-      message: expect.stringContaining("enough evidence"),
+      message: "Sorry, I couldn’t find an answer to that in my sources. I can help explain what Swiss basic health insurance covers, how deductibles work, or how to change insurers.",
+      suggested_questions: ["What does Swiss basic insurance cover?", "How do I switch basic insurers?"],
+    });
+  });
+
+  it("points exact premium questions to the comparison", async () => {
+    fetchUpstream.mockResolvedValue(Response.json({ status: "abstained", reason: "no_evidence" }));
+    const reply = await ask("What exact premium will my household pay in 2028?");
+    expect(await reply.json()).toEqual({
+      thread_id: "test-thread",
+      message: expect.stringContaining("comparison shows published 2027 premiums"),
+      suggested_questions: ["What does Swiss basic insurance cover?", "How do I switch basic insurers?"],
     });
   });
 

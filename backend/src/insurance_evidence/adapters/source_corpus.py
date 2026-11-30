@@ -25,11 +25,12 @@ OFFICIAL_GUIDANCE_SOURCES = (
         publisher="Priminfo, Federal Office of Public Health",
         url="https://www.priminfo.admin.ch/de/versicherungen/grundversicherung",
         summary=(
-            "Swiss compulsory basic health insurance provides legally defined "
-            "benefits. Insurers offer the same basic benefits, although "
-            "premiums can differ. The deductible, cost sharing, and insurance "
-            "model affect what a person pays and which provider they contact "
-            "first. Check current official guidance and the insurer's terms."
+            "Swiss basic health insurance is compulsory and helps pay for covered "
+            "medical care, such as doctor visits, hospital treatment, and covered "
+            "prescription medicines. Insurers provide the same basic benefits, "
+            "though premiums can differ. You pay a monthly premium and usually "
+            "share some costs when you receive care. The insurance model can "
+            "affect whom you contact first."
         ),
     ),
     CorpusSource(

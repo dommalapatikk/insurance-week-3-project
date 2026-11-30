@@ -5,6 +5,7 @@ import type { ChatCitation, ChatResponse } from "../../../features/comparison/ty
 const DEFAULT_RAG_URL = "https://insurance-evidence-explorer.vercel.app";
 const ACCESS_CODE_HEADER = "X-Demo-Access-Code";
 const unavailable = "The evidence guide is temporarily unavailable. Try again shortly.";
+const followUpQuestions = ["What does Swiss basic insurance cover?", "How do I switch basic insurers?"];
 
 function codeRequired() {
   return process.env.WEEK2_RAG_DEMO_GATE !== "0";
@@ -28,12 +29,15 @@ function sourceLink(value: unknown): ChatCitation | null {
   }
 }
 
-function toChatResponse(value: unknown, threadId: string): ChatResponse | null {
+function toChatResponse(value: unknown, threadId: string, question: string): ChatResponse | null {
   const payload = record(value);
   if (payload?.status === "abstained") {
     return {
       thread_id: threadId,
-      message: "I couldn't find enough evidence in my Swiss insurance sources to answer that. For exact premiums, use the comparison.",
+      message: /\b(?:exact|my) (?:monthly )?premiums?\b/i.test(question)
+        ? "Sorry, I couldn’t verify that premium in my sources. The comparison shows published 2027 premiums for your details."
+        : "Sorry, I couldn’t find an answer to that in my sources. I can help explain what Swiss basic health insurance covers, how deductibles work, or how to change insurers.",
+      suggested_questions: followUpQuestions,
     };
   }
   if (typeof payload?.answer !== "string" || !payload.answer.trim()) return null;
@@ -95,7 +99,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ detail: "Enter a valid demo access code." }, { status: 401 });
     }
     if (upstream.ok) {
-      const reply = toChatResponse(await upstream.json(), threadId);
+      const reply = toChatResponse(await upstream.json(), threadId, question);
       if (reply) return NextResponse.json(reply, {
         headers: { "Cache-Control": "private, no-store" },
       });

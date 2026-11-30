@@ -34,8 +34,8 @@ export function AskGuide({ flow, onClose, open }: {
       <aside aria-labelledby="assistant-title" aria-modal="true" className="assistant-panel" role="dialog">
         <header className="assistant-panel-header">
           <div>
-            <h2 id="assistant-title">Ask a question</h2>
-            <p>Automated help from official Swiss sources</p>
+            <h2 id="assistant-title">Ask about Swiss basic health insurance</h2>
+            <p>Type your own question or try an example.</p>
           </div>
           <div>
             {flow.messages.length > 0 && <button onClick={flow.resetConversation} type="button">New</button>}
