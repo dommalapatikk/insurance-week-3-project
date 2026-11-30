@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="608" viewBox="0 0 860 608" role="img" aria-labelledby="title desc">
-  <title id="title">Week 3 ReAct comparison workflow</title>
-  <desc id="desc">LangGraph validates the choices and resolves the municipality. The model requests an available tool, the server checks permission, and the tool returns an observation to the model. The model can request a wider price search once if the first search missed the budget and the resident consented. The resident reviews the verified results. The public demo follows the same permission rules using the standard workflow.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="544" viewBox="0 0 960 544" role="img" aria-labelledby="title desc">
+  <title id="title">Week 3 agent architecture</title>
+  <desc id="desc">LangGraph checks inputs and resolves the municipality. If it needs more information, the resident answers before pricing. The local ReAct model requests an allowed action, the server runs it, and outcome flags go back to the model. If model selection fails, the standard workflow finishes with any verified results. The public demo runs the standard workflow. Both paths produce a brief for the resident to review.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 8 4 0 8Z" fill="#526a7f"/>
@@ -9,54 +9,62 @@
       <path d="M0 0 8 4 0 8Z" fill="#28599a"/>
     </marker>
   </defs>
-  <rect width="860" height="608" rx="16" fill="#f6f8fb"/>
-  <g font-family="Arial, sans-serif">
-    <text x="28" y="44" fill="#122337" font-size="28" font-weight="700">Week 3 ReAct comparison workflow</text>
-    <text x="28" y="70" fill="#42566b" font-size="16">The model selects tools. The server owns prices and enforces the resident’s choices.</text>
+  <rect width="960" height="544" rx="16" fill="#f6f8fb"/>
+  <g font-family="Arial, sans-serif" fill="#122337">
+    <text x="28" y="41" font-size="30" font-weight="700">Week 3 agent architecture</text>
 
-    <rect x="28" y="96" width="534" height="62" rx="8" fill="#edf4fc" stroke="#c4d5e8"/>
-    <rect x="619" y="96" width="213" height="62" rx="8" fill="#fcf3df" stroke="#e4d4ac"/>
-    <rect x="28" y="202" width="374" height="69" rx="8" fill="#dce9fa" stroke="#81a7d7"/>
-    <rect x="472" y="202" width="360" height="69" rx="8" fill="#edf4fc" stroke="#c4d5e8"/>
-    <rect x="28" y="327" width="374" height="88" rx="8" fill="#dce9fa" stroke="#81a7d7"/>
-    <rect x="472" y="308" width="360" height="107" rx="8" fill="#edf4fc" stroke="#c4d5e8"/>
-    <rect x="28" y="479" width="804" height="62" rx="8" fill="#eaf6f3" stroke="#bedbd6"/>
+    <rect x="28" y="62" width="576" height="64" rx="8" fill="#fff" stroke="#c4d5e8"/>
+    <rect x="645" y="62" width="287" height="64" rx="8" fill="#fcf3df" stroke="#dfca9b"/>
+    <rect x="28" y="183" width="576" height="256" rx="10" fill="#edf4fc" stroke="#a9c3e6"/>
+    <rect x="645" y="183" width="287" height="256" rx="10" fill="#fff" stroke="#c4d5e8"/>
+    <rect x="47" y="234" width="220" height="60" rx="8" fill="#dce9fa" stroke="#81a7d7"/>
+    <rect x="310" y="234" width="275" height="60" rx="8" fill="#fff" stroke="#a9c3e6"/>
+    <rect x="47" y="343" width="220" height="60" rx="8" fill="#dce9fa" stroke="#81a7d7"/>
+    <rect x="310" y="343" width="275" height="60" rx="8" fill="#fff" stroke="#a9c3e6"/>
+    <rect x="28" y="475" width="904" height="53" rx="8" fill="#eaf6f3" stroke="#bedbd6"/>
 
     <g fill="none" stroke="#526a7f" stroke-width="2" marker-end="url(#arrow)">
-      <path d="M215 159v39"/>
-      <path d="M563 126h52"/>
-      <path d="M652 272v32"/>
-      <path d="M833 234h12v226H693v15"/>
+      <path d="M605 93h36"/>
+      <path d="M316 127v52"/>
+      <path d="M595 127v19h194v33"/>
+      <path d="M605 322h36"/>
+      <path d="M316 440v31"/>
+      <path d="M789 440v31"/>
     </g>
     <g fill="none" stroke="#28599a" stroke-width="2" marker-end="url(#loop-arrow)">
-      <path d="M403 235h65"/>
-      <path d="M471 373h-65"/>
-      <path d="M215 326v-51"/>
+      <path d="M268 264h38"/>
+      <path d="M447 295v44"/>
+      <path d="M309 373h-38"/>
+      <path d="M157 342v-44"/>
     </g>
 
-    <g fill="#122337" font-size="18" font-weight="700">
-      <text x="46" y="122">Validate inputs and resolve the municipality</text>
-      <text x="635" y="122">Ask the resident</text>
-      <text x="46" y="230">Model selects one tool</text>
-      <text x="490" y="230">Server checks the request</text>
-      <text x="46" y="356">Send the result back to the model</text>
-      <text x="490" y="336">Run the approved tool</text>
-      <text x="46" y="505">Show verified results for resident review</text>
+    <g font-size="19" font-weight="700">
+      <text x="47" y="88">LangGraph checks inputs and resolves the municipality</text>
+      <text x="663" y="88">Ask the resident</text>
+      <text x="47" y="215">Single ReAct agent · local Qwen demo</text>
+      <text x="663" y="215">Standard workflow</text>
+      <text x="63" y="258">Model picks an action</text>
+      <text x="326" y="258">Server checks permission</text>
+      <text x="63" y="367">Model reads outcome</text>
+      <text x="326" y="367">Server runs the tool</text>
+      <text x="47" y="498">Resident reviews the verified brief</text>
     </g>
-    <g fill="#42566b" font-size="15">
-      <text x="46" y="143">Confirm the location and premium region before pricing.</text>
-      <text x="635" y="143">Clarify before pricing.</text>
-      <text x="46" y="251">Use the previous tool result to choose again.</text>
-      <text x="490" y="251">Allow only tools relevant to this step.</text>
-      <text x="46" y="378">Share whether the budget was met, wider search</text>
-      <text x="46" y="398">is permitted, or cited guidance was found.</text>
-      <text x="490" y="357">Read published prices or retrieve guidance.</text>
-      <text x="490" y="378">Widen pricing once after a budget miss,</text>
-      <text x="490" y="399">if permitted. Keep the other filters in place.</text>
-      <text x="46" y="526">Show the price and trade-off, or explain a budget miss or incomplete check.</text>
-      <text x="28" y="566">The public demo uses the standard workflow with the same pricing and permission rules.</text>
-      <text x="28" y="589">If the model errors, the standard workflow continues from the verified results already gathered.</text>
+    <g fill="#42566b" font-size="16">
+      <text x="47" y="110">Hold inputs and tool results for this run.</text>
+      <text x="663" y="110">Clarify missing or ambiguous details.</text>
+      <text x="329" y="165">Model configured</text>
+      <text x="660" y="166">Public demo</text>
+      <text x="63" y="280">Price, guidance or finish</text>
+      <text x="326" y="280">Widen once if allowed.</text>
+      <text x="63" y="389">Uses flags to choose again.</text>
+      <text x="326" y="389">Read prices or cited guidance.</text>
+      <text x="663" y="253">Run the preferred search.</text>
+      <text x="663" y="278">Widen when permitted and needed.</text>
+      <text x="663" y="303">Retrieve cited guidance.</text>
+      <text x="663" y="345">If model selection fails, finish</text>
+      <text x="663" y="368">using verified results so far.</text>
+      <text x="329" y="464">Model selects finish</text>
+      <text x="47" y="519">Show prices, care rules, citations and any incomplete checks.</text>
     </g>
-    <text x="705" y="450" fill="#42566b" font-size="14" font-weight="700">Finish review</text>
   </g>
 </svg>

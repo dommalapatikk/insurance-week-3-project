@@ -1,14 +1,14 @@
 # Week 3 Project
 
-[Open the evaluator site](https://insurance-week-3.vercel.app/) · [Read the Week 3 Assignment Handout](assignment/week-3/HANDOUT.md)
+[Open the public Week 3 comparison](https://insurance-week-3.vercel.app/assistant) · [Read the Week 3 Assignment Handout](assignment/week-3/HANDOUT.md)
 
-This release reuses Week 2’s comparison and cited Q&A. **Start a guided comparison** opens a read-only LangGraph workflow. It checks missing inputs, resolves ambiguous municipalities, compares exact published premiums, and prepares a cited brief for the user to review.
+The Week 3 Insurance Decision Assistant uses LangGraph and a single ReAct agent to compare published basic insurance premiums against a resident’s budget. It reuses the Week 2 guidance corpus and prepares a cited brief for the resident to review. The public comparison runs the standard workflow. The local demo uses Qwen to select tools. [Project documentation](assignment/week-3/README.md)
 
 ## Test it
 
 Open **Start a guided comparison**, choose **Use Zürich example**, and select **Compare plans**. Free choice of doctor starts at CHF 633.00, so the app uses the example’s permission to search other models and finds a CHF 535.10 HMO plan under the CHF 600 budget. Clear **Check other insurance models if needed** to see the result for the preferred model alone. Expand **How this comparison was made** to inspect the tools that ran.
 
-The public evaluator uses the original Week 2 source-grounded retrieval and answer flow in its provider-free mode. Public questions require no access code or paid model call. The existing optional OpenAI and Pinecone provider path is separate.
+The public Week 3 comparison shows workflow outcomes. The local demo also shows the actions the ReAct model selected. The separate Ask feature uses Week 2’s source-grounded retrieval in provider-free mode.
 
 ## Run the ReAct agent locally
 
@@ -26,7 +26,7 @@ Start the backend from `backend` with the model endpoint, then start the fronten
 ASSIGNMENT_PUBLIC_DEMO=1 WEEK3_REACT_MODEL=week3-qwen WEEK3_REACT_BASE_URL=http://127.0.0.1:8179/v1 PYTHONPATH=src python -m uvicorn index:app --host 127.0.0.1 --port 8103
 ```
 
-The model receives tool outcomes such as whether the budget was met and which actions are allowed. The resident’s exact budget, postcode, birth year and prices stay in the comparison service. A model error returns the verified results using the standard workflow and labels the fallback. A remote OpenAI-compatible endpoint uses `WEEK3_REACT_BASE_URL`, `WEEK3_REACT_MODEL` and a server-side `WEEK3_REACT_API_KEY`. The public evaluator currently runs the standard workflow.
+The model receives tool outcomes such as whether the budget was met and which actions are allowed. The resident’s exact budget, postcode, birth year and prices stay in the comparison service. A model error returns the verified results using the standard workflow and labels the fallback. A remote OpenAI-compatible endpoint uses `WEEK3_REACT_BASE_URL`, `WEEK3_REACT_MODEL` and a server-side `WEEK3_REACT_API_KEY`. Vercel returned `customer_verification_required` for hosted model access. The public evaluator runs the standard workflow. [Deployment details](assignment/week-3/SOLUTION.md#evaluation-and-deployment)
 
 [Golden evaluation cases, runner and results](assignment/week-3/evals/README.md) cover both the local ReAct path and the public workflow.
 

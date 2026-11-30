@@ -16,7 +16,7 @@ Use `--endpoint` to test a hosted agent. The standard workflow can be checked wi
 
 - **Local Qwen ReAct** passed 10 of 10 cases, including the two requests that stop for clarification. [Case-by-case results](local-results.json)
 - **Public standard workflow** passed 10 of 10 cases. [Case-by-case results](public-workflow-results.json)
-- **Failure recovery** remains covered by the [backend release tests](../../../backend/tests/test_release_assistant.py), which inject timeouts and disallowed tool requests. The golden set tests the user-facing results with a live model.
+- **Failure recovery** remains covered by the [backend release tests](../../../backend/tests/test_release_assistant.py), which inject timeouts and disallowed tool requests. The local golden run tests eight model-led results and two clarification stops. The public run checks the standard workflow. Reported seconds measure the API call, and a timed resident test remains open.
 
 ## Hosted ReAct status
 
