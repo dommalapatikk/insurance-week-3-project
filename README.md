@@ -1,6 +1,6 @@
 # Week 3 Project
 
-[Open the evaluator site](https://insurance-week-3-project.vercel.app/)
+[Open the evaluator site](https://insurance-week-3-project.vercel.app/) · [Read the Week 3 Assignment Handout](assignment/week-3/HANDOUT.md)
 
 This release reuses Week 2’s comparison and cited Q&A. **Start a guided comparison** opens a read-only LangGraph workflow. It checks missing inputs, resolves ambiguous municipalities, compares exact published premiums, and prepares a cited brief for the user to review.
 
