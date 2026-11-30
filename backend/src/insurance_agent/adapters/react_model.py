@@ -123,7 +123,19 @@ class ChatToolSelector:
             return action
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
             if isinstance(exc, httpx.HTTPStatusError):
-                raise SelectionError(f"Model endpoint returned HTTP {exc.response.status_code}") from exc
+                error_type = _error_type(exc.response)
+                status = f"Model endpoint returned HTTP {exc.response.status_code}"
+                raise SelectionError(f"{status} ({error_type})" if error_type else status) from exc
             if isinstance(exc, httpx.TimeoutException):
                 raise SelectionError("Model endpoint timed out") from exc
             raise SelectionError("The model returned no valid tool selection") from exc
+
+
+def _error_type(response: httpx.Response) -> str | None:
+    try:
+        error_type = response.json()["error"]["type"]
+    except (KeyError, TypeError, ValueError):
+        return None
+    if isinstance(error_type, str) and len(error_type) < 64 and error_type.isidentifier():
+        return error_type
+    return None

@@ -1,0 +1,110 @@
+{
+  "tested_at_utc": "2026-11-30T21:32:19+00:00",
+  "configuration": "Public Vercel standard workflow",
+  "premium_snapshot": "BAG 2027",
+  "expected_execution": "workflow",
+  "passed": 10,
+  "total": 10,
+  "cases": [
+    {
+      "id": "budget_miss_with_permission",
+      "result": "pass",
+      "seconds": 1.233,
+      "status": "completed",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": "535.10",
+      "failures": []
+    },
+    {
+      "id": "exact_budget_keeps_preferred_model",
+      "result": "pass",
+      "seconds": 0.311,
+      "status": "completed",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": "633.00",
+      "failures": []
+    },
+    {
+      "id": "budget_miss_without_permission",
+      "result": "pass",
+      "seconds": 0.321,
+      "status": "completed",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": "633.00",
+      "failures": []
+    },
+    {
+      "id": "wider_search_also_misses_budget",
+      "result": "pass",
+      "seconds": 0.318,
+      "status": "completed",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": "535.10",
+      "failures": []
+    },
+    {
+      "id": "ordinary_comparison_without_budget",
+      "result": "pass",
+      "seconds": 0.318,
+      "status": "completed",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": "633.00",
+      "failures": []
+    },
+    {
+      "id": "all_models_already_in_scope",
+      "result": "pass",
+      "seconds": 0.305,
+      "status": "completed",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": "535.10",
+      "failures": []
+    },
+    {
+      "id": "accident_cover_preserved",
+      "result": "pass",
+      "seconds": 0.337,
+      "status": "completed",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": "590.40",
+      "failures": []
+    },
+    {
+      "id": "no_published_pharmacy_offers",
+      "result": "pass",
+      "seconds": 0.307,
+      "status": "completed",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": null,
+      "failures": []
+    },
+    {
+      "id": "ambiguous_municipality_stops_before_pricing",
+      "result": "pass",
+      "seconds": 0.302,
+      "status": "needs_clarification",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": null,
+      "failures": []
+    },
+    {
+      "id": "missing_accident_cover_stops_before_pricing",
+      "result": "pass",
+      "seconds": 0.268,
+      "status": "needs_clarification",
+      "execution_mode": "workflow",
+      "tool_actions": [],
+      "lowest_chf": null,
+      "failures": []
+    }
+  ]
+}

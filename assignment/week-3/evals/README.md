@@ -15,4 +15,9 @@ Use `--endpoint` to test a hosted agent. The standard workflow can be checked wi
 ## Results
 
 - **Local Qwen ReAct** passed 10 of 10 cases, including the two requests that stop for clarification. [Case-by-case results](local-results.json)
+- **Public standard workflow** passed 10 of 10 cases. [Case-by-case results](public-workflow-results.json)
 - **Failure recovery** remains covered by the [backend release tests](../../../backend/tests/test_release_assistant.py), which inject timeouts and disallowed tool requests. The golden set tests the user-facing results with a live model.
+
+## Hosted ReAct status
+
+The deployed course example attempted two free Vercel AI Gateway models. Both returned HTTP 403. The second response identified the reason as `customer_verification_required`. The app returned the verified prices through the standard workflow, with an empty model tool trace. The public site serves the standard comparison while hosted model access is pending.

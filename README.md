@@ -28,6 +28,8 @@ ASSIGNMENT_PUBLIC_DEMO=1 WEEK3_REACT_MODEL=week3-qwen WEEK3_REACT_BASE_URL=http:
 
 The model receives tool outcomes such as whether the budget was met and which actions are allowed. The resident’s exact budget, postcode, birth year and prices stay in the comparison service. A model error returns the verified results using the standard workflow and labels the fallback. A remote OpenAI-compatible endpoint uses `WEEK3_REACT_BASE_URL`, `WEEK3_REACT_MODEL` and a server-side `WEEK3_REACT_API_KEY`. The public evaluator currently runs the standard workflow.
 
+[Golden evaluation cases, runner and results](assignment/week-3/evals/README.md) cover both the local ReAct path and the public workflow.
+
 ## Source and results
 
 Prices use a read-only snapshot of the [BAG 2027 premium catalogue](https://opendata.swiss/de/dataset/health-insurance-premiums), with provenance and pinned input checksums in [data/SOURCES.md](data/SOURCES.md). The same ranking code serves both releases. Results are gross monthly premiums, without subsidies or estimated medical costs.

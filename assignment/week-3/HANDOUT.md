@@ -44,7 +44,7 @@ The app asks for missing details or a municipality choice before pricing. LangGr
 
 ## Evaluation
 
-**All 20 checks passed.** They include whether the budget fits, permission to widen, how the model responds to the search result, and recovery from a disallowed tool call. The two-minute goal still needs a timed resident test. [Release tests](../../backend/tests/test_release_assistant.py)
+**All 10 golden cases passed** with the local ReAct model and with the public standard workflow. The cases check tool choices, permission, published prices and citations. **21 release checks passed**, including recovery from a disallowed tool call. The two-minute goal still needs a timed resident test. [Golden set and results](evals/README.md) · [Release tests](../../backend/tests/test_release_assistant.py)
 
 I used Copilot for the initial design and asked Codex to reuse the pricing and guidance tools, keep Week 3 on its own URL, and test failures. I moved the tool history behind **How this comparison was made** so the result leads with prices and care rules.
 

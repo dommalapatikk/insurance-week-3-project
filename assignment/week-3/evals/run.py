@@ -87,6 +87,8 @@ def run(endpoint: str, mode: str, label: str) -> dict:
     cases = []
     for case in dataset["cases"]:
         inputs = {**dataset["defaults"], **case["input"]}
+        if mode == "workflow":
+            inputs["zurich_example"] = False
         request = Request(
             endpoint,
             data=json.dumps(inputs).encode(),
@@ -98,7 +100,7 @@ def run(endpoint: str, mode: str, label: str) -> dict:
             with urlopen(request, timeout=20) as response:
                 result = json.load(response)
             failures = check_result(result, case["expected"], inputs, mode)
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except (OSError, ValueError, KeyError, TypeError, ArithmeticError) as error:
             failures = [type(error).__name__]
         offers = (result.get("comparison") or {}).get("options", [])
         verdict = "pass" if not failures else "fail"
@@ -127,7 +129,7 @@ def run(endpoint: str, mode: str, label: str) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--endpoint", default="http://127.0.0.1:8157/agent/v1/agent/run")
+    parser.add_argument("--endpoint", default="http://127.0.0.1:8103/agent/v1/agent/run")
     parser.add_argument("--mode", choices=("react", "workflow"), default="react")
     parser.add_argument("--label", required=True, help="Configuration name to record in the report")
     parser.add_argument("--report", type=Path)
