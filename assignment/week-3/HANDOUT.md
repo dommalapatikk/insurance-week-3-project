@@ -18,7 +18,7 @@ A resident can work through a renewal comparison step by step and get one brief 
 
 1. **Resolve location.** Find the municipality and premium region. If there are several matches, ask the resident to choose.
 2. **Compare premiums.** Reuse Week 2’s pricing rules to rank official 2027 offers.
-3. **Retrieve guidance.** Reuse Week 2’s RAG pipeline and its 11 chunks to answer the resident’s question with source links.
+3. **Retrieve guidance.** Reuse Week 2’s RAG pipeline and its 11 chunks to answer the resident’s question with source links. [Week 2 chunk list and retrieval flow](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag)
 
 The workflow retries a temporary tool failure once. If pricing or guidance is still unavailable, the brief flags what’s missing and shows whatever results are available. The resident reviews the brief and decides what to do. [Tool and recovery code](../../backend/src/insurance_agent/application/workflow.py)
 
