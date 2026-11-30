@@ -34,3 +34,10 @@ COMPARE_API_URL=http://127.0.0.1:8103 WEEK2_RAG_URL=http://127.0.0.1:8103 WEEK2_
 
 Run `python -m pytest` in `backend` and `npm test` in `frontend`. To regenerate the catalogue into a new file, install the backend `data` extra and run `PYTHONPATH=src python scripts/build_assignment_catalogue.py <official-source-directory> <new-snapshot-path>`.
 
+## Evaluator deployment
+
+Set `ASSIGNMENT_PUBLIC_DEMO=1` on the assignment API. Set
+`COMPARE_API_URL` and `WEEK2_RAG_URL` on the web app to
+`https://insurance-course-api.vercel.app`, and set `WEEK2_RAG_DEMO_GATE=0`
+for public Ask access. These are public evaluator settings.
+

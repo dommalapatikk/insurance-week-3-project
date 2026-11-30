@@ -16,6 +16,20 @@ Locations and ranking use the packaged municipality data and the [official
 2027 premium snapshot](../../data/SOURCES.md). Guidance reuses [Week 2’s
 11 chunks](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag).
 
+## Design choices from the Week 3 sessions
+
+- **Session 1.** The comparison has a known order, so LangGraph enforces it
+  with explicit steps. A resident intervenes to resolve missing or ambiguous
+  information and reviews the final brief. Working state is limited to the
+  current task. The optional persistent-memory example solves a different
+  problem, where a later task needs information from a previous one.
+- **Session 2.** The course explicitly allows extending Week 2. The three
+  tools are direct calls to the existing capabilities in the same service.
+  MCP applies when clients need a standard way to discover and use external
+  tools. A2A and Deep Agents apply to coordination among separate agents.
+  Here, one bounded workflow and one retry per temporary failure keep the
+  call sequence easy to see and test.
+
 ## Evaluation and recovery
 
 The ten release scenarios exercise pricing parity, clarification, source links,
