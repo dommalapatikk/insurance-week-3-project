@@ -15,13 +15,13 @@ The Insurance Decision Assistant uses LangGraph to validate the request, resolve
 | --- | --- |
 | Resolve municipality | swisstopo locality directory joined to BAG premium regions. Runs before the model loop. |
 | Compare premiums | Packaged BAG 2027 snapshot and existing deterministic ranking. The preferred and wider search are actions on this same tool. |
-| Retrieve official guidance | The Week 2 RAG corpus of 11 chunks from five official BAG and Priminfo pages. |
+| Retrieve official guidance | Uses the same 11-chunk BAG and Priminfo corpus as Ask. Ask receives a question the resident types. Guided comparison passes a predefined question based on factors such as accident cover and the lowest-priced model. |
 
 [Source snapshots](../../data/SOURCES.md) · [Tool implementation](../../backend/src/insurance_agent/adapters/assignment_tools.py) · [Graph](../../backend/src/insurance_agent/orchestration/graph.py) · [ReAct loop](../../backend/src/insurance_agent/orchestration/react.py)
 
 ## What changes with permission
 
-In the golden Zürich case, the local model selected `search_preferred_prices`, `search_other_models`, `retrieve_official_guidance`, then `finish_review`. The initial lookup found CHF 633.00 against a CHF 600.00 budget. The wider lookup found CHF 535.10. With permission off, or when CHF 633.00 meets the budget, the recorded trace goes from the preferred search to guidance and finish. [Recorded local actions](evals/local-results.json)
+In the golden Zürich case, the local model selected `search_preferred_prices`, `search_other_models`, `retrieve_official_guidance`, then `finish_review`. The initial lookup found CHF 633.00 against a CHF 600.00 budget. The wider lookup found the CHF 535.10 HMO offer. The server selected the PRAXIS question and the result displayed the BAG explanation of the first point of contact. The resident needs the insurer’s own information to verify which practices are accepted and the product’s referral rules. With permission off, or when CHF 633.00 meets the budget, the recorded trace goes from the preferred search to guidance and finish. [Recorded local actions](evals/local-results.json)
 
 ## Working state and handoff
 

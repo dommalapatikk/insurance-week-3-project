@@ -1,6 +1,6 @@
 # Week 3 golden evaluation
 
-[The golden set](golden.json) contains ten synthetic requests and their expected results. Expected prices are pinned to the BAG 2027 snapshot. The runner checks the price, model, budget result, selected filters and citations. In ReAct mode it also checks that each search ran at most once, the wider search came after the initial lookup, and the model asked to finish only after it requested guidance. Clarification cases must stop before pricing or a model call.
+[The golden set](golden.json) contains ten synthetic requests and their expected results. Expected prices are pinned to the BAG 2027 snapshot. The runner checks price, model, budget, selected filters, and whether guidance covers the expected topic and cites an official source. Those guidance checks cover general information such as model-category rules. Insurer practice lists and specific policy terms require insurer evidence. In ReAct mode it also checks that each search ran at most once, the wider search came after the initial lookup, and the model asked to finish only after it requested guidance. Clarification cases must stop before pricing or a model call.
 
 ## Run the checks
 

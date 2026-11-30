@@ -8,11 +8,11 @@ My agent helps Swiss residents compare 2027 basic insurance against a monthly bu
 
 ## Use case
 
-I brought my own use case and extended my Week 2 project. At renewal, a lower monthly premium can change which doctor or practice a resident can visit first. The app puts the premium and the care rules side by side.
+I brought my own use case and extended my Week 2 project. At renewal, a lower monthly premium can change which doctor or practice a resident can visit first. The app shows the published premium and one care rule to check before switching.
 
 ### The Zürich budget example
 
-The resident sets a **CHF 600 monthly budget**, a CHF 300 deductible, and accident cover. Their preferred model, free choice of doctor, starts at **CHF 633.00**. With permission to try other models, the agent finds an **Atupri HMO offer at CHF 535.10**, a difference of **CHF 97.90 per month**. The result links to official guidance about designated practices and referral rules.
+The resident sets a **CHF 600 monthly budget**, a CHF 300 deductible, and accident cover. Their preferred model, free choice of doctor, starts at **CHF 633.00**. With permission to try other models, the agent finds an **Atupri HMO offer at CHF 535.10**, a difference of **CHF 97.90 per month**.
 
 With permission off, the result stays at CHF 633.00 and shows the budget miss. With a CHF 633.00 budget, the preferred model already fits, so the agent can finish without widening the search.
 
@@ -22,15 +22,15 @@ With permission off, the result stays at CHF 633.00 and shows the budget miss. W
 
 ### The three tools
 
-1. **Resolve the municipality.** Match the postcode or name against swisstopo locality data and BAG premium regions.
-2. **Compare premiums.** Rank published prices from the BAG 2027 snapshot. With permission, reuse this tool with a wider model filter.
-3. **Retrieve guidance.** Use Week 2’s RAG search over 11 chunks from five official BAG and Priminfo pages to explain care rules and cite the sources.
+1. **Find the premium region.** Look up the postcode or municipality in the swisstopo and BAG tables. For the example, postcode 8001 resolves to Zürich, premium region 1.
+2. **Find and rank published premiums.** Filter the official BAG 2027 catalogue using the resident’s choices and sort by monthly premium. The server calculates the CHF 97.90 difference.
+3. **Look up a care rule.** Ask uses the question you type. Guided comparison chooses a question for you and uses the same Week 2 evidence search. For the cheaper HMO offer, it asks how a PRAXIS model works.
 
-[Premium and municipality data](../../data/SOURCES.md) · [Week 2 guidance and chunks](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag)
+The result explains that a designated practice or medical centre is the first point of contact. The resident still needs to check with Atupri whether their practice is accepted and how referrals work for this plan. [BAG care rules](https://www.bag.admin.ch/de/krankenversicherung-versicherungsmodelle-mit-eingeschraenkter-wahl-der-leistungserbringer) · [Premium data](../../data/SOURCES.md) · [Week 2 evidence sources](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag)
 
 ### Why I chose single-agent ReAct
 
-Once LangGraph confirms the municipality, one model selects a tool, observes what happened, and selects its next action. In Zürich, a budget miss and the resident’s permission let it request a wider search. The server enforces that permission, keeps the deductible and accident cover, and sends only outcome flags back to the model. One agent covers those choices. [ReAct code](../../backend/src/insurance_agent/orchestration/react.py)
+I chose ReAct so one model could choose its next tool based on the previous result. LangGraph checks the required inputs and runs the location lookup first. In Zürich, the model sees that the preferred model missed the budget and that the resident allowed a wider search. It requests that search. Server code checks permission and keeps the deductible and accident cover. The model then requests the care-rule lookup and finishes the review. [ReAct code](../../backend/src/insurance_agent/orchestration/react.py)
 
 ### State and human review
 
@@ -40,9 +40,9 @@ A temporary tool failure gets one retry. If a wider search remains unavailable, 
 
 ## Evaluation and demo
 
-**10 of 10 golden cases passed** with the local Qwen ReAct setup and **10 of 10** with the public standard workflow. Two cases stop for clarification before any pricing or model call. **21 release checks passed**, including tool failure and recovery. The two-minute resident target still needs a timed usability test. [Cases and results](evals/README.md) · [Release checks](../../backend/tests/test_release_assistant.py)
+**10 of 10 golden cases passed** locally with Qwen ReAct and **10 of 10** on the public workflow. The cases check tool choices, prices, permission, and whether guidance covers the expected topic and has a citation. **21 release checks passed**, including failure and recovery. The two-minute target still needs a timed resident test. [Cases and results](evals/README.md) · [Release checks](../../backend/tests/test_release_assistant.py)
 
-I asked Copilot to sketch the flow, then asked Codex to reuse the Week 2 tools, test failures, and make the agent’s choices visible. I moved the trace behind **How this comparison was made** so the result leads with premiums and care rules.
+I asked Copilot to sketch the flow and Codex to reuse the Week 2 tools, test failures, and show the agent’s choices under **How this comparison was made**.
 
 Choose **Use Zürich example** and **Compare plans**. Try with permission on and off. The ReAct demo runs locally and shows the actions the model selected. Vercel account verification is pending, so the public demo shows standard workflow outcomes. [Local setup](../../README.md#run-the-react-agent-locally) · [Public demo](https://insurance-week-3.vercel.app/assistant)
 
