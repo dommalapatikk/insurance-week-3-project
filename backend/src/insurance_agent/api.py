@@ -102,6 +102,7 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
                 "options": [
                     {
                         "insurer": option.insurer,
+                        "product_name": option.product_name,
                         "monthly_premium": str(option.monthly_premium),
                         "deductible": option.deductible,
                         "model": option.model,

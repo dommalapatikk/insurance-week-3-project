@@ -42,6 +42,15 @@ class ExtractiveAnswerGenerator:
                     return AnswerDraft(passage.chunk.text, (passage.chunk.chunk_id,))
             return AnswerDraft("", ())
 
+        if normalized in {
+            "how does a pharm pharmacy first insurance model work",
+            "how do flex flexible first contact insurance models work",
+        }:
+            for passage in evidence:
+                if passage.chunk.document_id == "bag-pharm-flex-models":
+                    return AnswerDraft(passage.chunk.text, (passage.chunk.chunk_id,))
+            return AnswerDraft("", ())
+
         deductible_terms = (
             "deductible",
             "franchise",

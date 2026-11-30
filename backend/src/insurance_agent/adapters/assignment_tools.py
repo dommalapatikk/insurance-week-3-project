@@ -61,6 +61,7 @@ class AssignmentTools:
                     ranked.offer.insurer_name, ranked.offer.monthly_premium_chf,
                     int(ranked.offer.deductible), ranked.offer.insurance_model.value,
                     ranked.offer.premium_year,
+                    product_name=ranked.offer.product_name,
                 )
                 for ranked in result.offers
             ),

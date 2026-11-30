@@ -42,6 +42,9 @@ def test_01_complete_review_uses_the_existing_deterministic_ranking(client):
     assert [row["monthly_premium"] for row in result["comparison"]["options"]] == [
         row["monthly_premium_chf"] for row in direct["offers"]
     ]
+    assert [row["product_name"] for row in result["comparison"]["options"]] == [
+        row["product_name"] for row in direct["offers"]
+    ]
     assert result["comparison"]["total_eligible_offers"] == direct["total_eligible_offers"] == 27
     assert result["resolved_location"]["name"] == "Zürich"
     assert result["resolved_location"]["premium_region"] == "1"
@@ -95,8 +98,12 @@ def test_05_abstains_on_unsupported_health_guarantee(client):
 
 
 def test_06_valid_empty_result_preserves_guidance(client):
-    result = run(client, {"models": ["pharm"]})
+    result = run(client, {
+        "models": ["pharm"],
+        "guidance_question": "How does a PHARM pharmacy-first insurance model work?",
+    })
     assert result["comparison"]["options"] == []
+    assert "partner pharmacy" in result["guidance"]["answer"]
     assert result["guidance"]["citations"]
     assert result["unavailable_capabilities"] == []
     assert result["workflow_steps"][2]["status"] == "no_offers"

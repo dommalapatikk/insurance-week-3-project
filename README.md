@@ -6,7 +6,7 @@ This release reuses Week 2’s comparison and cited Q&A. **Start a guided compar
 
 ## Test it
 
-Open **Start a guided comparison**, choose **Use Zürich example**, and select **Prepare my review**. For the clarification path, start over, submit the incomplete form, and follow the question. The finished brief shows ranked premiums, the comparison basis, citations, and the review boundary.
+Open **Start a guided comparison**, choose **Use Zürich example**, and select **Compare plans**. The result leads with the lowest matching monthly premium and guidance tied to the cover or model selected. Enter **80** as the postcode and compare again to try the municipality clarification. Expand **How this comparison was made** to inspect the tool outcomes.
 
 The public evaluator uses the original Week 2 source-grounded retrieval and answer flow in its provider-free mode. Public questions require no access code or paid model call. The existing optional OpenAI and Pinecone provider path is separate.
 

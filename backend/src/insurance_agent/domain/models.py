@@ -123,12 +123,15 @@ class ComparisonOption:
     deductible: int
     model: str
     premium_year: int
+    product_name: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.insurer, str) or not isinstance(self.model, str):
             raise ValueError("insurer and model must be strings")
         if not self.insurer.strip() or not self.model.strip():
             raise ValueError("insurer and model must not be empty")
+        if self.product_name is not None and not isinstance(self.product_name, str):
+            raise ValueError("product_name must be a string")
         if (
             not isinstance(self.monthly_premium, Decimal)
             or not self.monthly_premium.is_finite()
