@@ -10,40 +10,42 @@ My agent helps Swiss residents find 2027 basic health insurance within a monthly
 
 I extended my Week 2 project for Swiss residents reviewing their renewal. Residents can enter a monthly budget and decide whether the search may consider other insurance models. The result shows the lowest qualifying premium, any change in model and what to check before choosing.
 
-## Why I chose LangGraph and a bounded search loop
+## Why I chose a LangGraph pipeline
 
-I used a **LangGraph pipeline with a bounded search loop** on the code track. Pricing needs a confirmed municipality. If the first search misses the budget and the resident has allowed other models, LangGraph runs the pricing tool again with the model filter widened. The deductible and accident cover remain fixed during that search. [Workflow code](../../backend/src/insurance_agent/orchestration/graph.py)
+I chose the code track and built a **LangGraph pipeline with a bounded feedback loop**. The municipality must be confirmed before pricing. After the first search, the price result and the resident’s permission determine whether the graph calls the pricing tool again.
 
-![LangGraph comparison with a conditional second search when the preferred model misses the budget and wider search is allowed](assets/week-3-flow.png)
+I considered ReAct for model-led tool selection. This task uses structured inputs and exact prices, so I put the decision in code where I could test it directly. The three tools share one comparison, and one graph carries their inputs and results. [Workflow code](../../backend/src/insurance_agent/orchestration/graph.py)
+
+![The graph checks inputs and resolves the municipality before pricing. It loops back through pricing once if a completed search misses the budget and the resident allows other models. The graph then retrieves guidance and presents results for review.](assets/week-3-flow.png)
 
 ## Tools and data
 
-1. **Resolve the municipality.** Match the postcode or place name using the swisstopo locality data and BAG’s 2027 premium regions.
-2. **Compare premiums.** Use the existing comparison engine to filter and rank the official 2027 BAG premium snapshot. It returns exact published monthly prices before subsidies.
-3. **Retrieve cited guidance.** Use the lowest returned plan model or the resident’s accident-cover choice to choose a topic. Keyword retrieval searches Week 2’s RAG corpus of 11 chunks from five official BAG and Priminfo pages.
+1. **Resolve the municipality.** Use swisstopo locality data and BAG’s 2027 premium regions.
+2. **Compare premiums.** Filter and rank published 2027 BAG premiums using the existing comparison engine.
+3. **Retrieve cited guidance.** Search Week 2’s 11 chunks from five official BAG and Priminfo pages.
 
 [Premium and municipality data](../../data/SOURCES.md) · [Week 2 guidance and chunk list](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag)
 
-## State and human review
+## Design decisions
 
-LangGraph holds the inputs and tool results for one run. If a required field is missing or several municipalities match, the resident can clarify and resubmit with their other choices intact. The form keeps those choices for the current visit. During the final review, the resident checks the results and makes any decision about switching.
+| Decision | Why I chose it |
+| --- | --- |
+| Start with the preferred model | Honour that preference when it fits the budget. Widen once after a completed search misses the budget, with the resident’s permission. Keep the deductible, accident cover and other filters. |
+| Separate prices and guidance | Calculate price differences from published premiums so both figures are traceable. Use RAG to explain the lowest plan’s care rules or what to verify about accident cover. |
+| Keep state for one run | The graph needs the inputs and tool results for the current comparison. The form keeps the resident’s choices when they clarify a detail and resubmit. |
+| Clarify and hand off | A wrong municipality can change the premium region. The resident confirms the location, reviews the read-only comparison and decides whether to switch. |
+| Retry once and label partial results | One retry can recover a temporary failure. If the wider search fails, keep any verified starting price and mark the check incomplete. A confirmed budget miss shows the lowest checked price. |
 
-## Error recovery
-
-A temporary tool failure gets one retry. If the wider search fails, the app keeps the preferred-model price and marks the budget check incomplete. If the search succeeds and every price exceeds the budget, it shows the lowest checked price and explains that the goal was missed. [Recovery code](../../backend/src/insurance_agent/application/workflow.py)
+[Recovery and budget rules](../../backend/src/insurance_agent/application/workflow.py)
 
 ## How I built and tested it
 
-I used Copilot for the initial design and Codex to integrate and test the workflow. My instructions were to reuse the existing pricing and guidance tools, give Week 3 its own URL, and verify what happens when a tool fails.
+I used Copilot for the initial design and Codex to reuse the pricing and guidance tools, isolate the Week 3 URL and test failures. I moved tool history behind **How this comparison was made** so the price and care trade-off come first. Then I added the budget loop.
 
-I moved the tool history into **How this comparison was made** and put prices and plan trade-offs first. I then added the budget so the first price result could change the next action. The resident’s consent controls what can change while the search runs.
-
-## Evaluation
-
-**17 release and regression checks passed**, including five budget cases covering an exact match, permission, successful expansion, a budget miss and a failed wider search. The two-minute target still needs a timed resident test. [Release tests](../../backend/tests/test_release_assistant.py)
+**17 checks passed**, including five budget cases for an exact match, permission, successful expansion, a budget miss and a failed wider search. The two-minute target still needs a timed resident test. [Release tests](../../backend/tests/test_release_assistant.py)
 
 ## Try the live demo
 
 1. Choose **Use Zürich example**, then **Compare plans**. The preferred model starts at CHF 633.00. The wider search finds an HMO plan at **CHF 535.10 per month** under the CHF 600 budget, with the same deductible and accident cover.
-2. Clear **Check other insurance models if needed** and compare again. The app shows that the preferred model misses the budget. Open **How this comparison was made** to see the steps that ran.
-3. Enter **80** as the postcode to demonstrate the municipality clarification and resubmit after choosing a match.
+2. Clear **Check other insurance models if needed** and compare again. Open **How this comparison was made** to see the shorter search.
+3. Enter **80** to test municipality clarification, then select a match and compare again.
