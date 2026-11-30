@@ -18,7 +18,7 @@ That’s **CHF 97.90 less per month** than the lowest price in the preferred mod
 
 ## Architecture
 
-![The app checks inputs and resolves the municipality before pricing. It runs the pricing step once more if a completed search misses the budget and the resident allows other models. It then retrieves guidance and presents the results for review.](assets/week-3-flow.png)
+![ReAct comparison. The model requests an allowed tool, the server runs it and the result goes back to the model before the next decision. The server enforces permission for a wider price search.](assets/week-3-flow.png)
 
 ### The three tools
 
@@ -30,9 +30,11 @@ That’s **CHF 97.90 less per month** than the lowest price in the preferred mod
 
 ### Why I chose this pattern
 
-I chose the code track and used a **LangGraph pipeline with a bounded feedback loop**. Pricing needs a confirmed municipality first. If a completed search of the preferred model misses the budget and the resident has allowed other models, the app runs the price search once more with a wider model filter. The other selections stay in place.
+I chose a **single-agent ReAct loop** for the backend. LangGraph confirms the municipality first because it determines the price region. The model then requests a tool, observes what came back, and uses that result to choose the next action.
 
-I considered ReAct for model-led tool selection. Exact prices and explicit permission give me a rule I can test directly in code. All three tools share the same comparison. [Workflow code](../../backend/src/insurance_agent/orchestration/graph.py)
+**Model selects tool → server checks permission → tool runs → result goes back to the model.** In Zürich, the model sees a budget miss and permission to search other models. The server allows that second search once and keeps the other filters. It sends only outcome flags to the model, keeping exact prices and profile details in the comparison service. [ReAct code](../../backend/src/insurance_agent/orchestration/react.py)
+
+I verified the ReAct path with a local Qwen model. The public evaluator uses the standard workflow. [Run the ReAct version](../../README.md#run-the-react-agent-locally)
 
 ### When the resident steps in
 
@@ -42,10 +44,10 @@ The app asks for missing details or a municipality choice before pricing. LangGr
 
 ## Evaluation
 
-**All 17 checks passed.** The budget checks cover an exact fit, permission to widen, a successful wider search, a budget miss, and a failed lookup. The two-minute goal still needs a timed resident test. [Release tests](../../backend/tests/test_release_assistant.py)
+**All 20 checks passed.** They include whether the budget fits, permission to widen, how the model responds to the search result, and recovery from a disallowed tool call. The two-minute goal still needs a timed resident test. [Release tests](../../backend/tests/test_release_assistant.py)
 
 I used Copilot for the initial design and asked Codex to reuse the pricing and guidance tools, keep Week 3 on its own URL, and test failures. I moved the tool history behind **How this comparison was made** so the result leads with prices and care rules.
 
-**Try it.** Choose **Use Zürich example**, then **Compare plans**. Clear **Check other insurance models if needed** and compare again to see what happens when the preferred model misses the budget. Enter **80** to try the municipality clarification. [Open the demo](https://insurance-week-3.vercel.app/assistant)
+**Try it.** Choose **Use Zürich example**, then **Compare plans**. Clear **Check other insurance models if needed** and compare again to see the permission boundary. In a ReAct run, expand **How this comparison was made** to see the model’s tool calls. [Open the public comparison](https://insurance-week-3.vercel.app/assistant)
 
 [Week 3 course brief](https://docs.google.com/document/d/1ixizY2Bd-FUkT6nhYPNRVbtP-LFGqUWHP9tB9HgcH6Q/edit) · [Submission form](https://forms.gle/waBYFkkf5xxmcouV9)

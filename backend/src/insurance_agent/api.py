@@ -15,6 +15,7 @@ from insurance_agent.adapters.compare_insurance_http import (
 from insurance_agent.application.workflow import InsuranceDecisionWorkflow
 from insurance_agent.domain.models import Request
 from insurance_agent.orchestration.graph import build_graph, summarize_steps
+from insurance_agent.orchestration.react import ToolSelector
 
 
 class AgentRequest(BaseModel):
@@ -31,7 +32,9 @@ class AgentRequest(BaseModel):
     allow_other_models: bool = Field(default=False, strict=True)
 
 
-def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
+def create_app(
+    workflow: InsuranceDecisionWorkflow | None = None, selector: ToolSelector | None = None,
+) -> FastAPI:
     app = FastAPI(
         title="Insurance Decision Assistant",
         version="0.3.0",
@@ -59,7 +62,7 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
             comparator=adapter,
             guidance_retriever=adapter,
         )
-    graph = build_graph(workflow)
+    graph = build_graph(workflow, selector)
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -142,6 +145,8 @@ def create_app(workflow: InsuranceDecisionWorkflow | None = None) -> FastAPI:
             "status": outcome.status.value,
             "workflow_step": state.get("workflow_step"),
             "workflow_steps": summarize_steps(state, outcome),
+            "execution_mode": state.get("execution_mode", "workflow"),
+            "react_tools": state.get("react_tools", ()),
             "clarification_field": outcome.clarification_field,
             "clarification_question": outcome.clarification_question,
             "resolved_location": asdict(resolved_location) if resolved_location else None,

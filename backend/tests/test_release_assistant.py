@@ -6,7 +6,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from index import app, tools
+from insurance_agent.api import create_app
 from insurance_agent.application.ports import PermanentToolError, TransientToolError
+from insurance_agent.application.workflow import InsuranceDecisionWorkflow
+from insurance_agent.orchestration.react import Action
 
 
 EXAMPLE = {
@@ -27,8 +30,8 @@ def client(monkeypatch):
         yield client
 
 
-def run(client, patch):
-    response = client.post("/agent/v1/agent/run", json={**EXAMPLE, **patch})
+def run(client, patch, *, prefix="/agent"):
+    response = client.post(f"{prefix}/v1/agent/run", json={**EXAMPLE, **patch})
     assert response.status_code == 200
     return response.json()
 
@@ -260,3 +263,56 @@ def test_budget_reports_incomplete_search_when_other_models_are_unavailable(clie
     assert result["workflow_steps"][3] == {
         "step": "compare_other_models", "status": "unavailable", "retries": 1,
     }
+
+
+@pytest.mark.parametrize("permission", [True, False])
+def test_model_chooses_next_tool_after_observing_the_budget_result(permission):
+    class Selector:
+        def choose(self, actions, observations, _timeout):
+            if not observations:
+                assert Action.RETRIEVE_GUIDANCE in actions
+                return Action.SEARCH_PREFERRED
+            last = observations[-1]
+            if last.action is Action.SEARCH_PREFERRED:
+                assert last.facts["budget_met"] is False
+                assert last.facts["wider_search_permitted"] is permission
+                assert (Action.SEARCH_OTHER_MODELS in actions) is permission
+                if permission:
+                    return Action.SEARCH_OTHER_MODELS
+            elif last.action is Action.SEARCH_OTHER_MODELS:
+                assert last.facts["budget_met"] is True
+            elif last.action is Action.RETRIEVE_GUIDANCE:
+                return Action.FINISH
+            return Action.RETRIEVE_GUIDANCE
+
+    workflow = InsuranceDecisionWorkflow(location_resolver=tools, comparator=tools, guidance_retriever=tools)
+    with TestClient(create_app(workflow, Selector())) as client:
+        result = run(client, {"monthly_budget_chf": "600", "allow_other_models": permission}, prefix="")
+
+    assert result["execution_mode"] == "react"
+    assert ("search_other_models" in result["react_tools"]) is permission
+    assert result["react_tools"][-2:] == ["retrieve_official_guidance", "finish_review"]
+    assert result["budget"]["within_budget"] is permission
+
+
+def test_react_rejects_disallowed_tool_and_keeps_verified_preferred_price(monkeypatch):
+    class Selector:
+        def choose(self, _actions, observations, _timeout):
+            return Action.SEARCH_OTHER_MODELS if observations else Action.SEARCH_PREFERRED
+
+    compare = tools.compare
+    lookups = []
+
+    def record(profile):
+        lookups.append(profile.models)
+        return compare(profile)
+
+    monkeypatch.setattr(tools, "compare", record)
+    workflow = InsuranceDecisionWorkflow(location_resolver=tools, comparator=tools, guidance_retriever=tools)
+    with TestClient(create_app(workflow, Selector())) as client:
+        result = run(client, {"monthly_budget_chf": "600", "allow_other_models": False}, prefix="")
+
+    assert result["execution_mode"] == "workflow_fallback"
+    assert result["react_tools"] == ["search_preferred_prices"]
+    assert result["comparison"]["options"][0]["monthly_premium"] == "633.00"
+    assert lookups == [("standard",)]

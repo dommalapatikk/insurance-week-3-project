@@ -14,6 +14,11 @@ suggested range of three to six tools. The current run holds the validated
 inputs and results. The form retains its inputs for clarification until
 the resident starts over or leaves the page.
 
+With a model configured, the Python backend runs a ReAct loop. The model
+requests a tool, observes its result and selects the next action. The server
+retains the exact prices and profile and enforces whether the model may widen
+the search. The public evaluator uses the standard workflow. [Run the ReAct agent locally](../../README.md#run-the-react-agent-locally)
+
 Locations and ranking use the packaged municipality data and the [official
 2027 premium snapshot](../../data/SOURCES.md). Guidance reuses [Week 2’s
 11 chunks](https://github.com/dommalapatikk/insurance-week-2-project/blob/main/assignment/week-2/HANDOUT.md#how-ask-uses-rag).
@@ -38,8 +43,9 @@ The ten release scenarios exercise pricing parity, clarification, source links,
 abstention, empty results, transient and persistent failures, the published-year
 boundary, and human review. Two regression cases also cover an unmatched
 municipality and simultaneous pricing and guidance failure. Five additional
-checks cover the budget loop. In the browser, **How this comparison was made**
-shows the steps that ran, their outcomes, and any retry.
+checks cover the budget loop, and three cover model tool selection and recovery.
+In the browser, **How this comparison was made** shows the tool outcomes and,
+for ReAct runs, the actions the model selected.
 
 I asked Codex to reuse the existing comparison and RAG, make tool outcomes
 visible, and test what happens when a tool fails. Testing led to a clearer

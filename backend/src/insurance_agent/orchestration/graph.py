@@ -16,6 +16,7 @@ from insurance_agent.domain.models import (
     TaskOutcome,
     TaskStatus,
 )
+from insurance_agent.orchestration.react import ToolRun, ToolSelector, run_tool_loop
 
 
 class AgentState(TypedDict, total=False):
@@ -26,6 +27,8 @@ class AgentState(TypedDict, total=False):
     comparison_step: CapabilityResult[ComparisonResult]
     other_models_step: CapabilityResult[ComparisonResult]
     guidance_step: CapabilityResult[GuidanceResult]
+    execution_mode: str
+    react_tools: tuple[str, ...]
 
 
 class WorkflowStep(TypedDict):
@@ -72,7 +75,7 @@ def summarize_steps(state: AgentState, outcome: TaskOutcome) -> list[WorkflowSte
     return steps
 
 
-def build_graph(workflow: InsuranceDecisionWorkflow):
+def build_graph(workflow: InsuranceDecisionWorkflow, selector: ToolSelector | None = None):
     graph = StateGraph(AgentState)
 
     def validate_request(state: AgentState) -> AgentState:
@@ -94,7 +97,9 @@ def build_graph(workflow: InsuranceDecisionWorkflow):
 
     def route_after_location(state: AgentState) -> str:
         step = state["location_step"]
-        return "continue" if step.outcome is None else "stop"
+        if step.outcome is not None:
+            return "stop"
+        return "react" if selector is not None else "continue"
 
     def run_comparison(state: AgentState) -> AgentState:
         location_step = state["location_step"]
@@ -141,11 +146,32 @@ def build_graph(workflow: InsuranceDecisionWorkflow):
             ),
         }
 
+    def run_react(state: AgentState) -> AgentState:
+        location = state["location_step"].location
+        if selector is None or location is None:
+            raise ValueError("Model-led comparison requires a selector and confirmed municipality")
+        run = ToolRun(workflow, state["request"], location)
+        actions, finished = run_tool_loop(run, selector)
+        if run.comparison is None or run.guidance is None:
+            raise ValueError("The model loop did not produce the required tool states")
+        result: AgentState = {
+            "comparison_step": run.comparison,
+            "guidance_step": run.guidance,
+            "execution_mode": "react" if finished else "workflow_fallback",
+            "react_tools": tuple(action.value for action in actions),
+        }
+        if run.other_models is not None:
+            result["other_models_step"] = run.other_models
+        return result
+
     graph.add_node("validate_request", validate_request)
     graph.add_node("resolve_location", resolve_location)
     graph.add_node("run_comparison", run_comparison)
     graph.add_node("retrieve_guidance", retrieve_guidance)
     graph.add_node("prepare_review", prepare_review)
+    if selector is not None:
+        graph.add_node("run_react", run_react)
+        graph.add_edge("run_react", "prepare_review")
 
     graph.add_edge(START, "validate_request")
     graph.add_conditional_edges(
@@ -153,10 +179,13 @@ def build_graph(workflow: InsuranceDecisionWorkflow):
         route_after_validation,
         {"continue": "resolve_location", "stop": END},
     )
+    location_routes = {"continue": "run_comparison", "stop": END}
+    if selector is not None:
+        location_routes["react"] = "run_react"
     graph.add_conditional_edges(
         "resolve_location",
         route_after_location,
-        {"continue": "run_comparison", "stop": END},
+        location_routes,
     )
     graph.add_conditional_edges(
         "run_comparison",

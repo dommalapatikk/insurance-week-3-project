@@ -31,6 +31,8 @@ export type GuidedComparisonReply = {
   guidance: { answer: string | null; citations: { citation_id: string; title: string; url: string }[] } | null;
   unavailable_capabilities: string[];
   workflow_steps?: { step: keyof typeof stepNames; status: keyof typeof stepStatuses; retries: number }[];
+  execution_mode?: "react" | "workflow_fallback" | "workflow";
+  react_tools?: (keyof typeof reactToolLabels)[];
 };
 
 const stepNames = {
@@ -49,6 +51,12 @@ const stepStatuses = {
   no_evidence: "No source-backed answer",
   partial: "Partial results",
   failed: "Unavailable",
+};
+const reactToolLabels = {
+  search_preferred_prices: "Check prices for your selected model",
+  search_other_models: "Check prices across insurance models",
+  retrieve_official_guidance: "Look up official guidance",
+  finish_review: "Prepare your comparison",
 };
 
 function PlanDetails({ offer }: { offer: Offer }) {
@@ -80,6 +88,15 @@ function WorkflowDetails({ reply }: { reply: GuidedComparisonReply }) {
           </li>
         ))}
       </ol>
+      {reply.execution_mode === "workflow_fallback" && (
+        <p>The standard comparison finished this run after a model error.</p>
+      )}
+      {Boolean(reply.react_tools?.length) && <>
+        <p><strong>Actions the AI selected</strong></p>
+        <ol aria-label="Actions the AI selected">
+          {reply.react_tools?.map((tool, index) => <li key={index}>{reactToolLabels[tool]}</li>)}
+        </ol>
+      </>}
     </details>
   );
 }

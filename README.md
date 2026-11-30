@@ -10,6 +10,24 @@ Open **Start a guided comparison**, choose **Use Zürich example**, and select *
 
 The public evaluator uses the original Week 2 source-grounded retrieval and answer flow in its provider-free mode. Public questions require no access code or paid model call. The existing optional OpenAI and Pinecone provider path is separate.
 
+## Run the ReAct agent locally
+
+The model-led path uses the same comparison screen and vetted tools. LangGraph validates the inputs and resolves the municipality. Then the model requests a tool, receives its result and selects the next action. The server enforces the budget and permissions, and its results provide the prices and citations. Open **How this comparison was made** to see the actions the model selected, in order.
+
+Start a local tool-capable model in a separate terminal. The verified setup uses [Qwen 2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) with [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+
+```sh
+llama-server -m /path/to/qwen2.5-1.5b-instruct-q4_k_m.gguf --alias week3-qwen --jinja --host 127.0.0.1 --port 8179
+```
+
+Start the backend from `backend` with the model endpoint, then start the frontend as shown below.
+
+```sh
+ASSIGNMENT_PUBLIC_DEMO=1 WEEK3_REACT_MODEL=week3-qwen WEEK3_REACT_BASE_URL=http://127.0.0.1:8179/v1 PYTHONPATH=src python -m uvicorn index:app --host 127.0.0.1 --port 8103
+```
+
+The model receives tool outcomes such as whether the budget was met and which actions are allowed. The resident’s exact budget, postcode, birth year and prices stay in the comparison service. A model error returns the verified results using the standard workflow and labels the fallback. A remote OpenAI-compatible endpoint uses `WEEK3_REACT_BASE_URL`, `WEEK3_REACT_MODEL` and a server-side `WEEK3_REACT_API_KEY`. The public evaluator currently runs the standard workflow.
+
 ## Source and results
 
 Prices use a read-only snapshot of the [BAG 2027 premium catalogue](https://opendata.swiss/de/dataset/health-insurance-premiums), with provenance and pinned input checksums in [data/SOURCES.md](data/SOURCES.md). The same ranking code serves both releases. Results are gross monthly premiums, without subsidies or estimated medical costs.

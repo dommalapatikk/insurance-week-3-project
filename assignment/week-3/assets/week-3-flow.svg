@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="656" viewBox="0 0 860 656" role="img" aria-labelledby="title desc">
-  <title id="title">Week 3 Budget Comparison Workflow</title>
-  <desc id="desc">Validate the request and resolve the municipality. The resident supplies missing details or clarifies an unclear location and resubmits. Search the preferred insurance model first. Only a completed search that misses the budget can loop back once to wider pricing, and the resident must allow other models. Retrieve cited guidance and show verified results for the resident’s review.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="608" viewBox="0 0 860 608" role="img" aria-labelledby="title desc">
+  <title id="title">Week 3 ReAct comparison workflow</title>
+  <desc id="desc">LangGraph validates the choices and resolves the municipality. The model requests an available tool, the server checks permission, and the tool returns an observation to the model. The model can request a wider price search once if the first search missed the budget and the resident consented. The resident reviews the verified results. The public demo follows the same permission rules using the standard workflow.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 8 4 0 8Z" fill="#526a7f"/>
@@ -9,64 +9,54 @@
       <path d="M0 0 8 4 0 8Z" fill="#28599a"/>
     </marker>
   </defs>
-  <rect width="860" height="656" rx="16" fill="#f6f8fb"/>
+  <rect width="860" height="608" rx="16" fill="#f6f8fb"/>
   <g font-family="Arial, sans-serif">
-    <text x="28" y="44" fill="#122337" font-size="28" font-weight="700">Week 3 budget comparison workflow</text>
-    <text x="28" y="70" fill="#42566b" font-size="16">LangGraph uses the price result and the resident’s permission to decide what to do next.</text>
+    <text x="28" y="44" fill="#122337" font-size="28" font-weight="700">Week 3 ReAct comparison workflow</text>
+    <text x="28" y="70" fill="#42566b" font-size="16">The model selects tools. The server owns prices and enforces the resident’s choices.</text>
 
-    <g fill="#edf4fc" stroke="#c4d5e8">
-      <rect x="28" y="94" width="444" height="58" rx="8"/>
-      <rect x="28" y="176" width="444" height="58" rx="8"/>
-      <rect x="28" y="260" width="444" height="58" rx="8"/>
-      <rect x="28" y="474" width="444" height="56" rx="8"/>
-    </g>
-    <rect x="28" y="349" width="444" height="88" rx="8" fill="#dce9fa" stroke="#81a7d7"/>
-    <rect x="28" y="554" width="444" height="60" rx="8" fill="#eaf6f3" stroke="#bedbd6"/>
-    <rect x="551" y="101" width="263" height="120" rx="8" fill="#fcf3df" stroke="#e4d4ac"/>
-    <rect x="551" y="349" width="263" height="88" rx="8" fill="#edf4fc" stroke="#81a7d7"/>
+    <rect x="28" y="96" width="534" height="62" rx="8" fill="#edf4fc" stroke="#c4d5e8"/>
+    <rect x="619" y="96" width="213" height="62" rx="8" fill="#fcf3df" stroke="#e4d4ac"/>
+    <rect x="28" y="202" width="374" height="69" rx="8" fill="#dce9fa" stroke="#81a7d7"/>
+    <rect x="472" y="202" width="360" height="69" rx="8" fill="#edf4fc" stroke="#c4d5e8"/>
+    <rect x="28" y="327" width="374" height="88" rx="8" fill="#dce9fa" stroke="#81a7d7"/>
+    <rect x="472" y="308" width="360" height="107" rx="8" fill="#edf4fc" stroke="#c4d5e8"/>
+    <rect x="28" y="479" width="804" height="62" rx="8" fill="#eaf6f3" stroke="#bedbd6"/>
 
     <g fill="none" stroke="#526a7f" stroke-width="2" marker-end="url(#arrow)">
-      <path d="M250 153v19"/>
-      <path d="M250 235v21"/>
-      <path d="M250 319v26"/>
-      <path d="M250 438v32"/>
-      <path d="M250 531v19"/>
-      <path d="M473 122h74"/>
-      <path d="M473 205h74"/>
-      <path d="M473 393h74"/>
+      <path d="M215 159v39"/>
+      <path d="M563 126h52"/>
+      <path d="M652 272v32"/>
+      <path d="M833 234h12v226H693v15"/>
     </g>
-    <path d="M815 376h17v-86H477" fill="none" stroke="#28599a" stroke-width="2"
-      marker-end="url(#loop-arrow)"/>
+    <g fill="none" stroke="#28599a" stroke-width="2" marker-end="url(#loop-arrow)">
+      <path d="M403 235h65"/>
+      <path d="M471 373h-65"/>
+      <path d="M215 326v-51"/>
+    </g>
 
     <g fill="#122337" font-size="18" font-weight="700">
-      <text x="46" y="119">Check the required details</text>
-      <text x="46" y="201">Resolve the municipality</text>
-      <text x="46" y="285">Search published premiums</text>
-      <text x="46" y="376">Should the search widen?</text>
-      <text x="46" y="498">Retrieve cited guidance</text>
-      <text x="46" y="579">Show the result for resident review</text>
-      <text x="569" y="130">Ask the resident</text>
-      <text x="569" y="376">Widen the model filter</text>
+      <text x="46" y="122">Validate inputs and resolve the municipality</text>
+      <text x="635" y="122">Ask the resident</text>
+      <text x="46" y="230">Model selects one tool</text>
+      <text x="490" y="230">Server checks the request</text>
+      <text x="46" y="356">Send the result back to the model</text>
+      <text x="490" y="336">Run the approved tool</text>
+      <text x="46" y="505">Show verified results for resident review</text>
     </g>
     <g fill="#42566b" font-size="15">
-      <text x="46" y="140">Use the postcode or place name, birth year and cover.</text>
-      <text x="46" y="222">Confirm the municipality and premium region.</text>
-      <text x="46" y="306">Start with the preferred model when specified.</text>
-      <text x="46" y="400">A preferred model was searched, no offer fits the budget,</text>
-      <text x="46" y="420">the search completed and wider search is allowed.</text>
-      <text x="46" y="519">Explain the plan’s trade-off or the accident cover choice.</text>
-      <text x="46" y="600">Show matching offers, a budget miss or an incomplete check.</text>
-      <text x="569" y="153">Fill in missing details or choose</text>
-      <text x="569" y="174">the municipality, then resubmit</text>
-      <text x="569" y="195">with the other choices intact.</text>
-      <text x="569" y="399">Keep the other filters, including</text>
-      <text x="569" y="420">the deductible and accident cover.</text>
-      <text x="28" y="642">Each tool can retry a temporary failure once. A failed location lookup stops pricing.</text>
+      <text x="46" y="143">Confirm the location and premium region before pricing.</text>
+      <text x="635" y="143">Clarify before pricing.</text>
+      <text x="46" y="251">Use the previous tool result to choose again.</text>
+      <text x="490" y="251">Allow only tools relevant to this step.</text>
+      <text x="46" y="378">Share whether the budget was met, wider search</text>
+      <text x="46" y="398">is permitted, or cited guidance was found.</text>
+      <text x="490" y="357">Read published prices or retrieve guidance.</text>
+      <text x="490" y="378">Widen pricing once after a budget miss,</text>
+      <text x="490" y="399">if permitted. Keep the other filters in place.</text>
+      <text x="46" y="526">Show the price and trade-off, or explain a budget miss or incomplete check.</text>
+      <text x="28" y="566">The public demo uses the standard workflow with the same pricing and permission rules.</text>
+      <text x="28" y="589">If the model errors, the standard workflow continues from the verified results already gathered.</text>
     </g>
-    <g font-size="14" font-weight="700">
-      <text x="494" y="383" fill="#28599a">Yes</text>
-      <text x="264" y="458" fill="#42566b">No or already widened</text>
-      <text x="608" y="280" fill="#28599a">Run pricing again once</text>
-    </g>
+    <text x="705" y="450" fill="#42566b" font-size="14" font-weight="700">Finish review</text>
   </g>
 </svg>
